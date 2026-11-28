@@ -50,7 +50,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--amber);outline-o
 .thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .thumbs figure{margin:0;position:relative;border-radius:10px;overflow:hidden;background:#e2e8f0;aspect-ratio:1}
 .thumbs img{width:100%;height:100%;object-fit:cover;display:block}
-.thumbs .st{position:absolute;top:4px;right:4px;background:#fff;border-radius:99px;font-size:12px;padding:0 6px}
+.thumbs .st{position:absolute;top:4px;right:4px;background:#fff;border-radius:99px;font-size:12px;padding:0 6px;border:0}.thumbs .del{font-size:15px;width:28px;height:28px;padding:0;cursor:pointer;color:#dc2626;font-weight:700}
 .sum{width:100%;border-collapse:collapse;font-size:15px}.sum th{text-align:left;color:var(--muted);font-weight:500;padding:8px 10px 8px 0;vertical-align:top;width:40%}.sum td{padding:8px 0;font-weight:600}.sum tr+tr{border-top:1px solid var(--line)}
 .done{text-align:center;padding:20px 0}.done .ok{width:64px;height:64px;border-radius:50%;background:#dcfce7;color:var(--grn);display:grid;place-items:center;font-size:34px;margin:0 auto 12px}
 /* agenda */
@@ -97,7 +97,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--amber);outline-o
   </div>
 </section>
 
-<input type="file" id="file" accept="image/*" capture="environment" multiple hidden>
+<input type="file" id="file" accept="image/*" multiple hidden>
 
 <script>
 {
@@ -146,12 +146,12 @@ async function subir(files,tipo,desc,thumbs,msg){
 
 /* ---------- asistente ---------- */
 const W={
-  v:null, st:{}, hist:[], fotos:0, partidas:[], p:null, defectos:0,
-  start(v){this.cur=null;this.v=v||null;this.st={};this.hist=[];this.fotos=0;this.partidas=[];this.p=null;this.defectos=0;this.go(v?'llego':'visita');},
+  v:null, st:{}, hist:[], fotos:0, partidas:[], p:null, defectos:0, puntos:[], pf:null,
+  start(v){this.cur=null;this.v=v||null;this.st={};this.hist=[];this.fotos=0;this.partidas=[];this.p=null;this.defectos=0;this.puntos=[];this.pf=null;this.go(v?'llego':'visita');},
   go(id){if(this.cur)this.hist.push(this.cur);this.cur=id;this.render();},
   back(){const id=this.hist.pop();if(id){this.cur=id;this.render();}},
   render(){
-    const s=STEPS[this.cur]; const total=11, n=Math.min(total,(ORD.indexOf(this.cur)+1)||1);
+    const s=STEPS[this.cur]; const total=ORD.length, n=Math.min(total,(ORD.indexOf(this.cur)+1)||1);
     $('w-prog').style.width=(n/total*100)+'%';
     $('w-ctx').textContent=this.v?`${this.v.folio}${this.v.cliente?' · '+this.v.cliente:''}${this.v.comuna?' · '+this.v.comuna:''}`:'Nuevo reporte';
     $('w-body').innerHTML=`<p class="q">${esc(typeof s.q==='function'?s.q():s.q)}</p>${s.help?`<p class="help">${esc(typeof s.help==='function'?s.help():s.help)}</p>`:''}<div id="w-in"></div><p class="msg" id="w-msg"></p><div class="nav">${this.hist.length?'<button class="btn btn-s" id="w-back" type="button">← Atrás</button>':''}<span id="w-next"></span></div>`;
@@ -178,7 +178,17 @@ function mic(ta){if(!ta||ta.dataset.mic)return;ta.dataset.mic=1;
     try{r.start();b.classList.add('on');b.textContent='● Escuchando… toca para terminar';}catch(e){fin();}
   };
 }
-const ORD=['visita','llego','tablero','def_q','def_desc','def_foto','lugar','p_partida','p_cant','pago','resumen'];
+const PF={
+  'Tablero':['Diferencial no funciona o no existe','Automático puenteado o de más amperes','Regleta o barra quemada','Sin conexión a tierra','Partes con corriente a la vista','Tablero antiguo (tapones)','Conexiones sueltas o sulfatadas'],
+  'Cableado':['Cables quemados o recalentados','Cable más delgado de lo que corresponde','Empalmes a la vista o con cinta','Cables sin canalizar','Aislación dañada o reseca','Circuito sobrecargado'],
+  'Enchufes e interruptores':['Enchufe quemado o derretido','Enchufe suelto o con mal contacto','Enchufe sin tierra','Zapatillas o alargadores sobrecargados','Interruptor que se calienta'],
+  'Iluminación':['Luminaria recalentada','Conexión suelta','Parpadeo o baja de tensión','Lámpara mal fijada o sin protección'],
+  'Equipo o artefacto':['Sin circuito exclusivo','Circuito sobrecargado','Cable de alimentación dañado','Sin tierra'],
+  'Empalme o medidor':['Acometida o empalme deteriorado','Medidor dañado','Capacidad del empalme insuficiente'],
+  'Otro':[]
+};
+const GRAV=['🔴 Riesgo inmediato (incendio o descarga)','🟠 Importante: reparar pronto','🟢 Preventivo: conviene mejorar'];
+const ORD=['visita','llego','tablero','def_q','pf_donde','pf_fotos','pf_diag','pf_grav','lugar','p_partida','p_cant','pago','resumen'];
 const next=(btn,label,fn,primary=true)=>{btn.innerHTML=`<button class="btn ${primary?'btn-p':'btn-s'}" type="button">${esc(label)}</button>`;btn.firstChild.onclick=fn;};
 const opciones=(box,items,fn)=>{box.innerHTML=`<div class="opts">${items.map((o,i)=>`<button class="opt" type="button" data-i="${i}">${o.html||esc(o.t)}</button>`).join('')}</div>`;box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>fn(items[+b.dataset.i]));};
 const campo=(box,html)=>{box.innerHTML=html;return box.firstElementChild;};
@@ -202,12 +212,37 @@ const STEPS={
   llego:{q:()=>`¿Hiciste la visita a ${W.v.cliente||'este cliente'}?`,help:()=>`${W.v.direccion||''}${W.v.comuna?', '+W.v.comuna:''}${W.v.problema?' · '+W.v.problema:''}`,ui(box){
     opciones(box,[{t:'Sí, estoy en la casa o ya fui',s:1},{t:'Aún no, solo quiero ver los datos',s:0}],o=>{if(o.s)W.go('tablero');else{const wsp=String(W.v.whatsapp||'').replace(/\D/g,'');box.innerHTML=`<div class="opts">${wsp?`<a class="opt" href="https://wa.me/${esc(wsp)}" target="_blank" rel="noopener">WhatsApp al cliente</a><a class="opt" href="tel:+${esc(wsp)}">Llamar al cliente</a>`:''}<a class="opt" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent((W.v.direccion||'')+', '+(W.v.comuna||''))}">Ver en el mapa</a></div>`;}});}},
   tablero:{q:'Foto del tablero',help:'Ábrelo y saca una foto clara de los automáticos.',ui:fotoUI('tablero','',()=> 'def_q',true)},
-  def_q:{q:'¿Encontraste defectos que el cliente deba ver?',help:'Cables recalentados, empalmes a la vista, automáticos puenteados, falta de tierra… Van con foto en su presupuesto.',ui(box){
-    opciones(box,[{t:W.defectos?'Sí, otro defecto':'Sí',s:1},{t:W.defectos?'No, ya están todos':'No',s:0}],o=>W.go(o.s?'def_desc':'lugar'));}},
-  def_desc:{q:()=>`Defecto ${W.defectos+1}: ¿qué es?`,help:'Escríbelo en simple, como se lo explicarías al dueño de casa.',ui(box,nb,msg){
-    const t=campo(box,`<textarea rows="3" placeholder="Ej: cable recalentado detrás del enchufe del living; riesgo de incendio">${esc(W.st.def||'')}</textarea>`);
-    next(nb,'Continuar',()=>{if(t.value.trim().length<8){msg.className='msg err';msg.textContent='Describe el defecto (mínimo una frase).';return;}W.st.def=t.value.trim();W.go('def_foto');});}},
-  def_foto:{q:()=>`Foto del defecto ${W.defectos+1}`,help:()=>W.st.def,ui(box,nb,msg){fotoUI('hallazgo',()=>W.st.def,()=>{W.defectos++;W.st.def='';return 'def_q';},false)(box,nb,msg);}},
+  def_q:{q:()=>W.defectos?`Llevas ${W.defectos} punto${W.defectos>1?'s':''} de falla. ¿Hay otro?`:'¿Encontraste puntos de falla?',help:'Cada punto de falla es un problema: sacas todas las fotos que quieras y das el diagnóstico. Van con foto en el presupuesto del cliente.',ui(box){
+    opciones(box,[{t:W.defectos?'Sí, agregar otro punto de falla':'Sí, agregar punto de falla',s:1},{t:W.defectos?'No, ya están todos':'No encontré',s:0}],o=>{if(o.s){W.pf={fotos:[],diag:[]};W.go('pf_donde');}else W.go('lugar');});}},
+  pf_donde:{q:()=>`Punto de falla ${W.defectos+1}: ¿dónde está?`,ui(box){
+    opciones(box,Object.keys(PF).map(t=>({t})),o=>{W.pf.donde=o.t;W.go('pf_fotos');});}},
+  pf_fotos:{q:()=>`Fotos: ${W.pf.donde}`,help:'Saca todas las que sirvan para mostrar el problema: de lejos y de cerca. Puedes elegir varias a la vez.',ui(box,nb,msg){
+    box.innerHTML='<div class="shot"><button class="cam" type="button">📷  Tomar o elegir fotos</button><div class="thumbs"></div></div>';
+    const th=box.querySelector('.thumbs');
+    const pintar=()=>{th.innerHTML=W.pf.fotos.map((d,i)=>`<figure><img src="${d}" alt=""><button class="st del" type="button" data-i="${i}" aria-label="Quitar foto">✕</button></figure>`).join('');
+      th.querySelectorAll('.del').forEach(x=>x.onclick=()=>{W.pf.fotos.splice(+x.dataset.i,1);pintar();});
+      msg.className='msg';msg.textContent=W.pf.fotos.length?W.pf.fotos.length+' foto(s) en este punto.':'';};
+    pintar();
+    box.querySelector('.cam').onclick=()=>{onFiles=async f=>{msg.className='msg';msg.textContent='Preparando fotos…';
+      for(const x of f){try{W.pf.fotos.push(await comprimir(x));}catch(e){}}pintar();};$('file').click();};
+    next(nb,'Continuar al diagnóstico',()=>{if(!W.pf.fotos.length){msg.className='msg err';msg.textContent='Saca al menos una foto.';return;}W.go('pf_diag');});}},
+  pf_diag:{q:'¿Qué encontraste?',help:'Marca lo que corresponda y, si quieres, explícalo en simple (o díctalo).',ui(box,nb,msg){
+    const items=PF[W.pf.donde]||[];
+    box.innerHTML=`<div class="checks">${items.map(o=>`<label><input type="checkbox" value="${esc(o)}"${W.pf.diag.includes(o)?' checked':''}> ${esc(o)}</label>`).join('')}</div><textarea rows="3" style="margin-top:12px" placeholder="Ej: los cables del horno son de 1,5 mm y deberían ser de 2,5 mm; están recalentados">${esc(W.pf.texto||'')}</textarea>`;
+    const ta=box.querySelector('textarea');mic(ta);
+    next(nb,'Continuar',()=>{W.pf.diag=[...box.querySelectorAll('input:checked')].map(x=>x.value);W.pf.texto=ta.value.trim();
+      if(!W.pf.diag.length&&W.pf.texto.length<8){msg.className='msg err';msg.textContent='Marca al menos una opción o explica el problema.';return;}W.go('pf_grav');});}},
+  pf_grav:{q:'¿Qué tan grave es?',help:'Esto le ayuda al cliente a decidir qué arreglar primero.',ui(box,nb,msg){
+    opciones(box,GRAV.map(g=>({t:g})),async o=>{W.pf.grav=o.t;
+      const diag=[W.pf.diag.join('; '),W.pf.texto].filter(Boolean).join('. ');
+      const desc=`${W.pf.donde} · ${o.t.replace(/^\S+\s/,'')}: ${diag}`.slice(0,300);
+      box.innerHTML='<div class="thumbs"></div>';const th=box.querySelector('.thumbs');
+      msg.className='msg';msg.textContent='Subiendo fotos…';
+      let ok=0;for(const data of W.pf.fotos){const fig=document.createElement('figure');fig.innerHTML=`<img src="${data}" alt=""><span class="st">…</span>`;th.append(fig);
+        try{const r=await post({a:'foto',token:S.token,folio:W.v.folio,tipo:'hallazgo',desc,data});if(!r.ok)throw new Error(r.error);fig.querySelector('.st').textContent='✓';ok++;W.fotos++;}
+        catch(err){fig.querySelector('.st').textContent='✗';msg.className='msg err';msg.textContent=err.message;if(/Sesión/.test(err.message)){volverLogin();return;}}}
+      if(ok<W.pf.fotos.length){msg.className='msg err';msg.textContent=`Se subieron ${ok} de ${W.pf.fotos.length}. Revisa tu señal y toca Reintentar.`;next(nb,'Reintentar',()=>W.render());return;}
+      W.defectos++;W.puntos.push({donde:W.pf.donde,grav:o.t,diag,fotos:ok});W.pf=null;W.hist=W.hist.filter(h=>!/^pf_/.test(h));W.go('def_q');});}},
   lugar:{q:'Fotos del lugar del trabajo',help:'Donde irá el circuito, el enchufe o el equipo. Puedes omitir.',ui:fotoUI('lugar','',()=> 'p_partida',true)},
   p_partida:{q:()=>W.partidas.length?`Trabajo ${W.partidas.length+1}: ¿cuál?`:'¿Qué trabajo hay que hacer?',ui(box){
     opciones(box,op('P1 · Partida').map(t=>({t})),o=>{W.p={partida:o.t};W.go('p_cant');});}},
@@ -226,7 +261,7 @@ const STEPS={
     next(nb,'Continuar',()=>{W.st.derivar=[...box.querySelectorAll('input:checked')].map(c=>c.value);W.go('obs');});}},
   obs:{q:'Observaciones técnicas',help:'Mediciones, estado del tablero, lo que VOLTSEC debe saber. Opcional.',ui(box,nb){const i=campo(box,'<textarea rows="4"></textarea>');next(nb,'Ver resumen',()=>{W.st.obs=i.value.trim();W.go('resumen');});}},
   resumen:{q:'Revisa y envía',ui(box,nb,msg){
-    const rows=[['Visita',W.v.folio],['Cliente',W.v.cliente||'—'],['Fotos',W.fotos+' subidas'],['Defectos',W.defectos],...W.partidas.map((p,i)=>['Trabajo '+(i+1),p.partida+(p.cantidad&&p.cantidad!=='1'?' × '+p.cantidad:'')+(p.metros?' · '+p.metros+' m':'')]),['Pagó la visita',W.st.pago],['Derivar',(W.st.derivar||[]).join(', ')||'—']];
+    const rows=[['Visita',W.v.folio],['Cliente',W.v.cliente||'—'],['Fotos',W.fotos+' subidas'],['Puntos de falla',W.puntos.length?W.puntos.map((x,i)=>`${i+1}. ${x.donde} (${x.fotos} fotos)`).join(' · '):'Ninguno'],...W.partidas.map((p,i)=>['Trabajo '+(i+1),p.partida+(p.cantidad&&p.cantidad!=='1'?' × '+p.cantidad:'')+(p.metros?' · '+p.metros+' m':'')]),['Pagó la visita',W.st.pago],['Derivar',(W.st.derivar||[]).join(', ')||'—']];
     box.innerHTML=`<table class="sum">${rows.map(r=>`<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join('')}</table>`;
     next(nb,'Enviar y generar presupuesto',async()=>{
       if(!W.partidas.length){msg.className='msg err';msg.textContent='Falta al menos un trabajo.';return;}

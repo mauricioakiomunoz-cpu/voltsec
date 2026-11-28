@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VOLTSEC · Especialistas en tu hogar</title>
-<meta name="description" content="Electricidad residencial en el sector oriente y Chicureo. Cuéntanos qué pasa y lo arreglamos: presupuesto claro, respaldo SEC Clase A y 1 año de garantía.">
+<meta name="description" content="Electricidad residencial en el sector oriente de Santiago. Cuéntanos qué pasa y lo arreglamos: presupuesto claro, respaldo SEC Clase A y 1 año de garantía.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -41,7 +41,7 @@ header{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;border
 .nav nav{display:flex;gap:18px;flex-wrap:wrap}
 .nav nav a{text-decoration:none;color:#cbd5e1;font-size:15px}.nav nav a:hover{color:#fff}
 .nav .btn{min-height:42px;padding:8px 16px;font-size:15px}
-@media(max-width:760px){.nav nav{display:none}}
+@media(max-width:900px){.nav nav{display:none}}
 /* hero */
 .hero{background:var(--navy);color:#fff}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
@@ -113,6 +113,13 @@ details p{color:var(--muted);padding:0 0 18px}
 .faqhead{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:8px}
 .close{font-size:30px;text-decoration:none;line-height:1;width:44px;height:44px;display:grid;place-items:center;border-radius:10px}
 .close:hover{background:var(--soft)}
+.faqhead .ic{width:48px;height:48px;border-radius:12px;background:light-dark(#fff4dc,#2a2312);display:grid;place-items:center}
+.faqhead .ic svg{width:26px;height:26px;stroke:#b45309;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#caset{font-size:clamp(24px,3.4vw,32px);margin-top:4px}
+.hook{font-size:18px;font-weight:500;margin:12px 0 6px;color:var(--ink)}
+.cblock{padding:14px 0;border-bottom:1px solid var(--line)}.cblock h3{font-size:15px;color:light-dark(#b45309,#F59E0B);margin-bottom:4px}.cblock p{color:var(--muted)}
+.cnote{font-size:14px;color:var(--muted);margin-top:14px}
+.btn-line{border:1.5px solid var(--line);color:var(--ink)}
 .final .zones{justify-content:center}.final .zones span{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:#e2e8f0}
 /* cierre */
 .final{background:var(--navy);color:#fff;text-align:center}
@@ -144,7 +151,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
 <section class="hero band" id="inicio">
   <div class="wrap">
     <div>
-      <p class="kick"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Electricistas para tu casa · Sector oriente y Chicureo</p>
+      <p class="kick"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Electricistas para tu casa · Sector oriente de Santiago</p>
       <h1>¿Algo falla con la luz en tu casa?<span>Cuéntanos qué pasa y lo arreglamos. Sin vueltas, sin parches y con 1 año de garantía escrita.</span></h1>
       <p class="lead">Cortes de luz, enchufes, tableros, aire acondicionado y regularización SEC.</p>
       <div class="ctas">
@@ -190,7 +197,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
   <div class="wrap">
     <div class="head">
       <h2>¿Cuál te está pasando?</h2>
-      <p>Tócalo y se abre WhatsApp con el mensaje listo.</p>
+      <p>Toca el tuyo y te contamos cómo lo resolvemos.</p>
     </div>
     <div class="grid" id="pains"></div>
   </div>
@@ -214,6 +221,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
     <h2>¿Tienes un tema eléctrico pendiente?</h2>
     <p>Cuéntanos qué pasa y te respondemos por WhatsApp con el siguiente paso.</p>
     <div class="zones" id="zones" aria-label="Comunas donde atendemos"></div>
+    <p class="note" style="color:#94a3b8">¿Estás en otra comuna? Escríbenos igual y lo evaluamos.</p>
     <div class="ctas">
       <a class="btn btn-wa" data-wa="Hola VOLTSEC, quiero agendar una visita" href="#" target="_blank" rel="noopener"><svg fill="currentColor"><use href="#wa"/></svg>Agendar por WhatsApp</a>
       <a class="btn btn-ghost" data-form href="#" target="_blank" rel="noopener">Dejar mis datos</a>
@@ -229,6 +237,18 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
   </div>
 </footer>
 
+<div class="faqv" id="casev" hidden>
+  <div class="faqbox" role="dialog" aria-modal="true" aria-labelledby="caset">
+    <div class="faqhead"><span class="ic" id="caseic"></span><a class="close" href="#" aria-label="Cerrar">×</a></div>
+    <h2 id="caset"></h2>
+    <p class="hook" id="caseh"></p>
+    <div class="cblock"><h3>Lo que te pasa</h3><p id="cases"></p></div>
+    <div class="cblock"><h3>Por qué importa</h3><p id="caser"></p></div>
+    <div class="cblock"><h3>Cómo lo resolvemos</h3><p id="casef"></p></div>
+    <p class="cnote">Visita de evaluación $25.000, se descuenta completa si apruebas el trabajo · Presupuesto cerrado por escrito · Garantía 12 meses</p>
+    <div class="ctas" style="margin-top:18px"><a class="btn btn-wa" id="casewa" href="#" target="_blank" rel="noopener"><svg fill="currentColor"><use href="#wa"/></svg>Cuéntanos tu caso por WhatsApp</a><a class="btn btn-line" data-form href="#" target="_blank" rel="noopener">Dejar mis datos</a></div>
+  </div>
+</div>
 <div class="faqv" id="faqv" hidden>
   <div class="faqbox" role="dialog" aria-modal="true" aria-labelledby="faqt">
     <div class="faqhead"><h2 id="faqt">Preguntas frecuentes</h2><a class="close" href="#" aria-label="Cerrar">×</a></div>
@@ -245,7 +265,7 @@ const CONFIG = {
   whatsapp: '56992310875',                       // sin + ni espacios
   whatsappVisible: '+56 9 9231 0875',
   formulario: 'https://docs.google.com/forms/d/1f-j-dA4Uu11cX4LwSb01BFT5Ag8SmqT_k7iWkGymlik/viewform',
-  comunas: ['Las Condes','Vitacura','Lo Barnechea','Providencia','Ñuñoa','La Reina','Peñalolén Alto','Chicureo']
+  comunas: ['Las Condes','Vitacura','Lo Barnechea','Providencia','Ñuñoa','La Reina','Peñalolén']
 };
 /* ============================================================ */
 
@@ -258,12 +278,42 @@ const ICON = {
   home:'<path d="M3 11 12 4l9 7v9H3z"/><path d="M10 20v-5h4v5"/>'
 };
 const PAINS = [
-  {i:'bolt', t:'Se corta la luz al prender varias cosas', d:'Horno, hervidor y lavadora al mismo tiempo, y se apaga todo. O instalaste encimera de inducción y no da abasto.', m:'se me corta la luz cuando prendo varias cosas'},
-  {i:'snow', t:'Aire acondicionado que hace saltar la luz', d:'Lo dejamos con su propio circuito desde el tablero, sin alargadores ni enchufes que se calientan.', m:'necesito conectar un aire acondicionado'},
-  {i:'plug', t:'Faltan enchufes y hay zapatillas por todos lados', d:'Instalamos puntos nuevos y seguros donde realmente los necesitas, limpio y sin romper toda la casa.', m:'necesito enchufes nuevos'},
-  {i:'warn', t:'Me dejaron un arreglo a la mala', d:'Cables sueltos, automáticos puenteados o sin tierra. Lo corregimos y queda bajo norma, con garantía.', m:'tengo una instalación fuera de norma'},
-  {i:'doc',  t:'Amplié o remodelé y no está regularizado', d:'Revisamos, corregimos lo necesario y tramitamos tu certificado SEC, sin que te preocupes de papeles.', m:'necesito regularizar mi instalación ante la SEC'},
-  {i:'home', t:'Compré una casa con más de 20 años', d:'Revisión completa antes de mudarte o remodelar: qué está bien, qué urge y qué puede esperar.', m:'compré una casa antigua y quiero revisar la electricidad'}
+  {id:'cortes', i:'bolt', t:'Se corta la luz al prender varias cosas',
+   h:'¿Se te apaga la luz cada vez que prendes varias cosas a la vez? No vivas apagando un equipo para prender otro.',
+   s:'Prendes el horno, el hervidor y la lavadora al mismo tiempo y se corta todo. O cambiaste a horno eléctrico o encimera de inducción y la casa no da abasto.',
+   r:'Tu instalación no está repartiendo bien la energía para los equipos de hoy. Cambiar el automático por uno más grande no es la solución: es un parche que puede recalentar los cables.',
+   f:'Ordenamos y preparamos la capacidad de tu casa, y si hace falta dejamos un circuito independiente para la cocina, para que uses todo tranquilo y sin cortes.',
+   m:'se me corta la luz cuando prendo varias cosas'},
+  {id:'aire', i:'snow', t:'Aire acondicionado que hace saltar la luz',
+   h:'¿Instalaste aire acondicionado y salta la luz? No lo enchufes a la mala ni dejes que te hagan un parche peligroso.',
+   s:'Al encenderlo salta el automático, o lo conectaron a un enchufe común o a un alargador que se calienta.',
+   r:'Un equipo de aire acondicionado exige más energía que un enchufe común. Conectado a la mala, sobrecarga los cables y provoca cortes.',
+   f:'Llevamos un camino independiente y seguro desde tu tablero hasta el equipo, limpio, sin romper toda la casa y con 1 año de garantía.',
+   m:'necesito conectar un aire acondicionado'},
+  {id:'enchufes', i:'plug', t:'Faltan enchufes y hay zapatillas por todos lados',
+   h:'¿Enchufes sobrecargados y zapatillas por todos lados? Ese calor detrás de la pared avisa antes de fallar.',
+   s:'Pocos enchufes, una zapatilla enchufada a otra detrás de la tele o el escritorio, y enchufes que se calientan o chispean.',
+   r:'Esa pared está trabajando al límite. El cable se calienta por dentro sin que lo veas, hasta que falla o se quema algo.',
+   f:'Instalamos puntos de enchufe seguros y directos donde realmente los necesitas, limpio y con 1 año de garantía.',
+   m:'necesito enchufes nuevos'},
+  {id:'fuera-de-norma', i:'warn', t:'Me dejaron un arreglo a la mala',
+   h:'¿Te dejaron una instalación fuera de norma o llena de parches? Un arreglo barato hoy puede salir muy caro mañana.',
+   s:'Un maestro anterior dejó cables sueltos o a la vista, puenteó un automático para salir del paso o no dejó tierra de protección.',
+   r:'Las instalaciones fuera de norma son un peligro silencioso para tu familia, y además complican un seguro o una venta.',
+   f:'Encontramos la causa real, corregimos los parches y dejamos tu casa segura bajo norma vigente, con explicación clara y garantía escrita de 1 año.',
+   m:'tengo una instalación fuera de norma'},
+  {id:'regularizacion', i:'doc', t:'Amplié o remodelé y no está regularizado',
+   h:'¿Ampliaste o remodelaste tu casa y no está regularizado? Evita problemas con seguros, multas o ventas.',
+   s:'Ampliaste, cambiaste la cocina, pusiste empalme o remodelaste, y la electricidad nunca se regularizó ante la SEC.',
+   r:'Ante un siniestro, el seguro puede rechazar la cobertura si la instalación no está certificada. Además te traba una futura venta o arriendo formal.',
+   f:'Revisamos tu instalación, corregimos lo necesario y tramitamos tu certificado SEC, sin que te preocupes de papeles.',
+   m:'necesito regularizar mi instalación ante la SEC'},
+  {id:'casa-antigua', i:'home', t:'Compré una casa con más de 20 años',
+   h:'¿Compraste una casa con más de 20 años? Revisa la electricidad antes de mudarte o remodelar.',
+   s:'Te cambiaste o vas a remodelar una casa usada y no sabes si el cableado y el tablero son seguros para tu familia.',
+   r:'Muchas casas lindas por fuera tienen cables viejos o tableros que ya no dan para el consumo de hoy.',
+   f:'Chequeo completo en palabras simples: qué está bien, qué urge cambiar y qué puede esperar. Y lo dejamos al día con respaldo SEC.',
+   m:'compré una casa antigua y quiero revisar la electricidad'}
 ];
 const FAQ = [
   ['¿Por qué cobran la visita?', 'Porque no damos precios al ojo. En la visita revisamos tu caso y te explicamos qué pasa. Si apruebas el presupuesto, los $25.000 se descuentan completos.'],
@@ -318,17 +368,22 @@ show(0);play();
 const wa = msg => 'https://wa.me/' + CONFIG.whatsapp + '?text=' + encodeURIComponent(msg);
 
 document.getElementById('pains').innerHTML = PAINS.map(p =>
-  `<a class="pain" href="${esc(wa('Hola VOLTSEC, ' + p.m))}" target="_blank" rel="noopener">
+  `<a class="pain" href="#caso-${p.id}">
      <span class="ic"><svg viewBox="0 0 24 24">${ICON[p.i]}</svg></span>
-     <h3>${esc(p.t)}</h3><span class="go">WhatsApp →</span></a>`).join('');
+     <h3>${esc(p.t)}</h3><span class="go">Ver más →</span></a>`).join('');
 document.getElementById('zones').innerHTML = CONFIG.comunas.map(c => `<span>${esc(c)}</span>`).join('');
 const faqv=document.getElementById('faqv');
-const route=()=>{faqv.hidden=location.hash!=='#preguntas';};
+const casev=document.getElementById('casev');
+const setCase=p=>{document.getElementById('caseic').innerHTML='<svg viewBox="0 0 24 24">'+ICON[p.i]+'</svg>';
+  for(const [k,v] of [['caset',p.t],['caseh',p.h],['cases',p.s],['caser',p.r],['casef',p.f]]) document.getElementById(k).textContent=v;
+  document.getElementById('casewa').href=wa('Hola VOLTSEC, '+p.m);};
+const route=()=>{const h=location.hash; faqv.hidden=h!=='#preguntas';
+  const p=h.startsWith('#caso-')&&PAINS.find(x=>'#caso-'+x.id===h); if(p)setCase(p); casev.hidden=!p;
+  document.body.style.overflow=(!faqv.hidden||p)?'hidden':'';};
 window.addEventListener('hashchange',route);route();
-const closeFaq=e=>{e&&e.preventDefault();try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}faqv.hidden=true;};
-faqv.addEventListener('click',e=>{if(e.target===faqv)closeFaq(e);});
-faqv.querySelector('.close').addEventListener('click',closeFaq);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!faqv.hidden)closeFaq(e);});
+const closeFaq=e=>{e&&e.preventDefault();try{history.replaceState(null,'',location.pathname+location.search+'#problemas')}catch(_){}route();};
+for(const ov of [faqv,casev]){ov.addEventListener('click',e=>{if(e.target===ov)closeFaq(e);});ov.querySelector('.close').addEventListener('click',closeFaq);}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(!faqv.hidden||!casev.hidden))closeFaq(e);});
 document.getElementById('faq').innerHTML = FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
 document.getElementById('phone').textContent = CONFIG.whatsappVisible;
 document.querySelectorAll('[data-wa]').forEach(a => a.href = wa(a.dataset.wa));

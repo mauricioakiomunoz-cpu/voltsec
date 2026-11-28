@@ -148,6 +148,7 @@ details p{color:var(--muted);padding:0 0 18px}
 .f{display:grid;gap:8px}.f>span{font-weight:600;font-size:15px}
 .f select,.f input,.f textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px;width:100%}
 .f select:focus,.f input:focus,.f textarea:focus{outline:3px solid var(--amber);outline-offset:1px}
+.mic{justify-self:start;font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer}.mic.on{border-color:#ef4444;color:#ef4444}.mic:disabled{cursor:default;opacity:.7;font-weight:400}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 @media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}}
 #bk-datos{display:grid;gap:14px}#bk-datos[hidden]{display:none}
@@ -265,7 +266,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
         </div>
         <label class="f"><span>Dirección</span><input id="bk-dir" autocomplete="street-address" placeholder="Calle, número, depto y comuna" required></label>
         <label class="f"><span>¿Qué te pasa?</span><textarea id="bk-prob" rows="3" placeholder="Cuéntanos en simple. Ej: se corta la luz cuando prendo el horno" required></textarea></label>
-        <label class="f"><span>Email (opcional, para enviarte la confirmación)</span><input id="bk-email" type="email" autocomplete="email"></label>
+        <label class="f"><span>Email</span><input id="bk-email" type="email" autocomplete="email" inputmode="email" placeholder="Para enviarte la confirmación y los datos de pago" required></label>
         <label class="ok"><input type="checkbox" id="bk-acepta"> <span>Acepto que VOLTSEC use estos datos solo para coordinar mi visita.</span></label>
         <button class="btn btn-wa" id="bk-go" type="submit">Reservar visita</button>
       </div>
@@ -512,6 +513,24 @@ async function bkCargar(){
 }
 const bkObs=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){bkObs.disconnect();bkCargar();}},{rootMargin:'400px'});
 bkObs.observe($('agendar'));
+
+function mic(ta){if(!ta||ta.dataset.mic)return;ta.dataset.mic=1;
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const b=document.createElement('button');b.type='button';b.className='mic';
+  if(!SR){b.disabled=true;b.textContent='🎤 Para dictar, usa el micrófono de tu teclado';ta.after(b);return;}
+  b.textContent='🎤 Dictar en vez de escribir';ta.after(b);
+  let r=null,base='';
+  const fin=()=>{if(r){try{r.stop();}catch(e){}}r=null;b.classList.remove('on');b.textContent='🎤 Dictar en vez de escribir';};
+  b.onclick=()=>{if(r){fin();return;}
+    r=new SR();r.lang='es-CL';r.continuous=true;r.interimResults=true;
+    base=ta.value.trim()?ta.value.trim()+' ':'';
+    r.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;ta.value=base+t.trim();ta.dispatchEvent(new Event('input'));};
+    r.onerror=e=>{fin();if(e.error==='not-allowed'||e.error==='service-not-allowed')b.textContent='🎤 Activa el permiso de micrófono para dictar';};
+    r.onend=fin;
+    try{r.start();b.classList.add('on');b.textContent='● Escuchando… toca para terminar';}catch(e){fin();}
+  };
+}
+mic($('bk-prob'));
 $('bk-prev').onclick=()=>{BK.pag=Math.max(0,BK.pag-1);bkRender();};
 $('bk-next').onclick=()=>{BK.pag++;bkRender();};
 $('bk-cal').addEventListener('click',e=>{const b=e.target.closest('.slot');if(!b||b.disabled)return;
@@ -525,6 +544,7 @@ $('bk').addEventListener('submit',async e=>{
     email:$('bk-email').value.trim(),direccion:$('bk-dir').value.trim(),problema:$('bk-prob').value.trim(),acepta:$('bk-acepta').checked};
   if(!d.fecha){bkMsg('Elige un horario.',true);return;}
   if(!d.nombre||!d.direccion||!d.problema||d.whatsapp.length<8){bkMsg('Completa nombre, WhatsApp, dirección y qué te pasa.',true);return;}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)){bkMsg('Escribe un email válido: ahí te llega la confirmación.',true);$('bk-email').focus();return;}
   if(!d.acepta){bkMsg('Marca la casilla para poder coordinar tu visita.',true);return;}
   if(d.whatsapp.length<=9) d.whatsapp='56'+d.whatsapp;
   $('bk-go').disabled=true; bkMsg('Reservando…');

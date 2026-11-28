@@ -132,6 +132,24 @@ details p{color:var(--muted);padding:0 0 18px}
 .cnote{font-size:14px;color:var(--muted);margin-top:14px}
 .btn-line{border:1.5px solid var(--line);color:var(--ink)}
 .final .zones{justify-content:center}.final .zones span{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:#e2e8f0}
+.book{max-width:760px}
+#bk{display:grid;gap:18px}
+.f{display:grid;gap:8px}.f>span{font-weight:600;font-size:15px}
+.f select,.f input,.f textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px;width:100%}
+.f select:focus,.f input:focus,.f textarea:focus{outline:3px solid var(--amber);outline-offset:1px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}}
+#bk-datos{display:grid;gap:14px}#bk-datos[hidden]{display:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chips button{flex:none;min-height:48px;padding:8px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;line-height:1.2}
+.chips button small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+.chips button[aria-pressed=true]{border-color:var(--amber);background:light-dark(#fff4dc,#2a2312)}
+.chips button:focus-visible{outline:3px solid var(--amber)}
+.ok{display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--muted)}.ok input{width:20px;height:20px;margin-top:2px;flex:none}
+.msg{color:var(--muted);min-height:1.2em;margin:0}.msg.err{color:#dc2626}
+.done{background:var(--card);border:1.5px solid var(--amber);border-radius:16px;padding:24px;display:grid;gap:12px}
+.done h3{font-size:22px}
+.pay{border-collapse:collapse;width:100%;font-size:15px}.pay th{text-align:left;font-weight:500;color:var(--muted);padding:6px 12px 6px 0;width:9em;vertical-align:top}.pay td{padding:6px 0;font-weight:600;overflow-wrap:anywhere}.pay tr+tr{border-top:1px solid var(--line)}
 /* cierre */
 .final{background:var(--navy);color:#fff;text-align:center}
 .final p{color:#cbd5e1;margin:14px auto 0;max-width:36em;font-size:17px}
@@ -155,7 +173,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
   <div class="nav">
     <a class="brand" href="#inicio" aria-label="VOLTSEC, inicio"><svg><use href="#shield"/></svg><span class="bt"><b>VOLTSEC</b><small>Electricidad para tu hogar</small></span></a>
     <nav aria-label="Secciones"><a href="#problemas">Problemas</a><a href="#como">Cómo funciona</a><a href="#preguntas">Preguntas frecuentes</a></nav>
-    <a class="btn btn-wa" data-wa="Hola VOLTSEC" href="#" target="_blank" rel="noopener"><svg fill="currentColor"><use href="#wa"/></svg>WhatsApp</a>
+    <a class="btn btn-wa" href="#agendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agendar visita</a>
   </div>
 </header>
 
@@ -166,8 +184,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
       <h1>¿Algo falla con la luz en tu casa?<span>Cuéntanos qué pasa y lo arreglamos. Sin vueltas, sin parches y con 1 año de garantía escrita.</span></h1>
       <p class="lead">Electricista a domicilio para cortes de luz, enchufes, tableros eléctricos, aire acondicionado y regularización SEC.</p>
       <div class="ctas">
-        <a class="btn btn-wa" data-wa="Hola VOLTSEC, quiero contarles un problema eléctrico en mi casa" href="#" target="_blank" rel="noopener"><svg fill="currentColor"><use href="#wa"/></svg>Escríbenos por WhatsApp</a>
-        <a class="btn btn-ghost" data-form href="#" target="_blank" rel="noopener">Prefiero dejar mis datos</a>
+        <a class="btn btn-wa" href="#agendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda tu visita</a>
+        <a class="btn btn-ghost" data-wa="Hola VOLTSEC, quiero contarles un problema eléctrico en mi casa" href="#" target="_blank" rel="noopener"><svg fill="currentColor"><use href="#wa"/></svg>Prefiero WhatsApp</a>
       </div>
       <div class="seal"><svg><use href="#shield"/></svg><p><strong>Ingeniero Civil Eléctrico</strong>Instalador Autorizado SEC Clase A</p></div>
     </div>
@@ -214,7 +232,33 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
   </div>
 </section>
 
-<section class="band soft" id="como">
+<section class="band soft" id="agendar">
+  <div class="wrap book">
+    <div class="head"><h2>Agenda tu visita de evaluación</h2><p>Elige tu comuna y un horario disponible. La visita cuesta $25.000, se paga por transferencia y se descuenta completa si apruebas el trabajo.</p></div>
+    <form id="bk" novalidate>
+      <label class="f"><span>Comuna</span><select id="bk-comuna" required><option value="">Elige tu comuna</option></select></label>
+      <div class="f" id="bk-dias-w" hidden><span>Día</span><div class="chips" id="bk-dias"></div></div>
+      <div class="f" id="bk-horas-w" hidden><span>Hora de llegada</span><div class="chips" id="bk-horas"></div></div>
+      <p class="msg" id="bk-msg" aria-live="polite"></p>
+      <div id="bk-datos" hidden>
+        <div class="two">
+          <label class="f"><span>Nombre</span><input id="bk-nombre" autocomplete="name" required></label>
+          <label class="f"><span>WhatsApp</span><input id="bk-wsp" inputmode="tel" autocomplete="tel" placeholder="9 1234 5678" required></label>
+        </div>
+        <label class="f"><span>Dirección</span><input id="bk-dir" autocomplete="street-address" placeholder="Calle, número, depto o casa" required></label>
+        <div class="two">
+          <label class="f"><span>¿Qué te pasa?</span><select id="bk-prob" required></select></label>
+          <label class="f"><span>Email (opcional)</span><input id="bk-email" type="email" autocomplete="email"></label>
+        </div>
+        <label class="f"><span>Cuéntanos un poco más (opcional)</span><textarea id="bk-det" rows="3"></textarea></label>
+        <label class="ok"><input type="checkbox" id="bk-acepta"> <span>Acepto que VOLTSEC use estos datos solo para coordinar mi visita.</span></label>
+        <button class="btn btn-wa" id="bk-go" type="submit">Reservar visita</button>
+      </div>
+    </form>
+    <div class="done" id="bk-done" hidden></div>
+  </div>
+</section>
+<section class="band" id="como">
   <div class="wrap">
     <div class="head"><h2>Así funciona nuestro servicio de electricista</h2><p>Sin precios al ojo ni cobros sorpresa.</p></div>
     <div class="how">
@@ -229,13 +273,13 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
 
 <section class="band final" id="cobertura">
   <div class="wrap">
-    <h2>¿Tienes un tema eléctrico pendiente?</h2>
-    <p>Cuéntanos qué pasa y te respondemos por WhatsApp con el siguiente paso.</p>
+    <h2>Resuélvelo esta semana</h2>
+    <p>Agenda tu visita en un minuto. Los $25.000 se descuentan completos si apruebas el trabajo.</p>
     <p class="note" style="color:#cbd5e1;margin-top:18px">Electricista en el sector oriente de Santiago:</p><div class="zones" id="zones" aria-label="Comunas donde atendemos"><span>Las Condes</span><span>Vitacura</span><span>Lo Barnechea</span><span>Providencia</span><span>Ñuñoa</span><span>La Reina</span><span>Peñalolén</span></div>
     <p class="note" style="color:#94a3b8">¿Estás en otra comuna? Escríbenos igual y lo evaluamos.</p>
     <div class="ctas">
-      <a class="btn btn-wa" data-wa="Hola VOLTSEC, quiero agendar una visita" href="#" target="_blank" rel="noopener"><svg fill="currentColor"><use href="#wa"/></svg>Agendar por WhatsApp</a>
-      <a class="btn btn-ghost" data-form href="#" target="_blank" rel="noopener">Dejar mis datos</a>
+      <a class="btn btn-wa" href="#agendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda tu visita</a>
+      <a class="btn btn-ghost" data-wa="Hola VOLTSEC, quiero agendar una visita" href="#" target="_blank" rel="noopener"><svg fill="currentColor"><use href="#wa"/></svg>Prefiero WhatsApp</a>
     </div>
   </div>
 </section>
@@ -258,7 +302,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
     <div class="cblock"><h3>Por qué importa</h3><p id="caser"></p></div>
     <div class="cblock"><h3>Cómo lo resolvemos</h3><p id="casef"></p></div>
     <p class="cnote">Visita de evaluación $25.000, se descuenta completa si apruebas el trabajo · Presupuesto cerrado por escrito · Garantía 12 meses</p>
-    <div class="ctas" style="margin-top:18px"><a class="btn btn-wa" id="casewa" href="#" target="_blank" rel="noopener"><svg fill="currentColor"><use href="#wa"/></svg>Cuéntanos tu caso por WhatsApp</a><a class="btn btn-line" data-form href="#" target="_blank" rel="noopener">Dejar mis datos</a></div>
+    <div class="ctas" style="margin-top:18px"><a class="btn btn-wa" id="caseagenda" href="#agendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda tu visita</a><a class="btn btn-line" id="casewa" href="#" target="_blank" rel="noopener">Consultar por WhatsApp</a></div>
   </div>
 </div>
 <div class="faqv" id="faqv" hidden>
@@ -276,6 +320,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
 const CONFIG = {
   whatsapp: '56992310875',                       // sin + ni espacios
   whatsappVisible: '+56 9 9231 0875',
+  api: 'https://script.google.com/macros/s/AKfycbycQeX1agAOXbSLUIlklwFjydRWp9nLLTNBuaukVTpXoEfS7Md1QuTS2alJObYTHlW9GQ/exec', // API de agenda (Apps Script)
+  pago: [['Banco','Scotiabank'],['Tipo','Cuenta corriente'],['N° de cuenta','994518992'],['Titular','Yoppen SpA'],['RUT','78.192.398-2'],['Email','mauricioakio.munoz@yoppen.net'],['Monto','$25.000']],
   formulario: 'https://docs.google.com/forms/d/1f-j-dA4Uu11cX4LwSb01BFT5Ag8SmqT_k7iWkGymlik/viewform',
   comunas: ['Las Condes','Vitacura','Lo Barnechea','Providencia','Ñuñoa','La Reina','Peñalolén']
 };
@@ -399,6 +445,69 @@ for(const ov of [faqv,casev]){ov.addEventListener('click',e=>{if(e.target===ov)c
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(!faqv.hidden||!casev.hidden))closeFaq(e);});
 document.getElementById('faq').innerHTML = FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
 document.getElementById('phone').textContent = CONFIG.whatsappVisible;
+
+/* ===== Agendamiento ===== */
+const BK={api:CONFIG.api, sel:{}};
+const $=id=>document.getElementById(id);
+const bkMsg=(t,err)=>{const m=$('bk-msg');m.textContent=t||'';m.className='msg'+(err?' err':'');};
+$('bk-comuna').innerHTML='<option value="">Elige tu comuna</option>'+CONFIG.comunas.map(c=>`<option>${esc(c)}</option>`).join('')+'<option value="Otra">Otra comuna</option>';
+$('bk-prob').innerHTML=PAINS.map(p=>`<option>${esc(p.t)}</option>`).join('')+'<option>Otro problema</option>';
+const DOW=['dom','lun','mar','mié','jue','vie','sáb'], MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const lbl=ymd=>{const [y,m,d]=ymd.split('-').map(Number);const dt=new Date(y,m-1,d);return {a:DOW[dt.getDay()],b:d+' '+MES[m-1]};};
+const pick=(box,btn)=>{box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===btn?'true':'false'));};
+function bkReset(from){
+  if(from<=1){$('bk-dias-w').hidden=true;$('bk-dias').innerHTML='';BK.sel.fecha=null;}
+  if(from<=2){$('bk-horas-w').hidden=true;$('bk-horas').innerHTML='';BK.sel.hora=null;$('bk-datos').hidden=true;}
+}
+$('bk-comuna').addEventListener('change',async e=>{
+  const c=e.target.value; bkReset(1); bkMsg('');
+  if(!c) return;
+  if(c==='Otra'||!BK.api){bkMsg(c==='Otra'?'Para otras comunas coordinamos por WhatsApp.':'La agenda en línea se está activando. Por ahora coordinamos por WhatsApp.');
+    $('bk-dias-w').hidden=false;$('bk-dias').innerHTML=`<a class="btn btn-wa" href="${esc(wa('Hola VOLTSEC, quiero agendar una visita en '+c))}" target="_blank" rel="noopener">Agendar por WhatsApp</a>`;return;}
+  bkMsg('Buscando horarios disponibles…');
+  try{
+    const r=await fetch(BK.api+'?a=slots&comuna='+encodeURIComponent(c),{credentials:'omit'}).then(r=>r.json());
+    if(!r.ok) throw new Error(r.error||'error');
+    BK.slots=r.slots; BK.sel.comuna=c;
+    if(!r.slots.length){bkMsg('No quedan horarios en los próximos días. Escríbenos por WhatsApp y te buscamos uno.',true);return;}
+    const dias=[...new Set(r.slots.map(s=>s.fecha))];
+    $('bk-dias').innerHTML=dias.map(d=>{const l=lbl(d);return `<button type="button" data-d="${d}" aria-pressed="false">${l.a}<small>${l.b}</small></button>`}).join('');
+    $('bk-dias-w').hidden=false; bkMsg('');
+  }catch(err){bkMsg('No pudimos cargar la agenda. Escríbenos por WhatsApp y te agendamos.',true);}
+});
+$('bk-dias').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;
+  pick($('bk-dias'),b); bkReset(2); BK.sel.fecha=b.dataset.d;
+  $('bk-horas').innerHTML=BK.slots.filter(s=>s.fecha===b.dataset.d).map(s=>`<button type="button" data-h="${s.hora}" aria-pressed="false">${s.hora}</button>`).join('');
+  $('bk-horas-w').hidden=false;});
+$('bk-horas').addEventListener('click',e=>{const b=e.target.closest('button[data-h]');if(!b)return;
+  pick($('bk-horas'),b); BK.sel.hora=b.dataset.h; $('bk-datos').hidden=false; $('bk-nombre').focus();});
+$('bk').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const d={comuna:BK.sel.comuna,fecha:BK.sel.fecha,hora:BK.sel.hora,nombre:$('bk-nombre').value.trim(),whatsapp:$('bk-wsp').value.replace(/\D/g,''),
+    email:$('bk-email').value.trim(),direccion:$('bk-dir').value.trim(),problema:$('bk-prob').value,detalle:$('bk-det').value.trim(),acepta:$('bk-acepta').checked};
+  if(!d.nombre||!d.direccion||d.whatsapp.length<8){bkMsg('Completa nombre, WhatsApp y dirección.',true);return;}
+  if(!d.acepta){bkMsg('Marca la casilla para poder coordinar tu visita.',true);return;}
+  if(d.whatsapp.length<=9) d.whatsapp='56'+d.whatsapp;
+  $('bk-go').disabled=true; bkMsg('Reservando…');
+  try{
+    const r=await fetch(BK.api,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).then(r=>r.json());
+    if(!r.ok) throw new Error(r.error||'No se pudo reservar');
+    const msg='Hola VOLTSEC, reservé la visita '+r.folio+' para el '+r.cuando+'. Les envío el comprobante de transferencia.';
+    const done=$('bk-done');
+    const filas=CONFIG.pago.map(([k,v])=>`<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('');
+    done.innerHTML=`<h3>Visita reservada · ${esc(r.folio)}</h3>
+      <p>${esc(r.cuando)}, en ${esc(d.direccion)}, ${esc(d.comuna)}.</p>
+      <p><b>Para confirmarla, transfiere $25.000</b> (se descuentan completos si apruebas el trabajo):</p>
+      <table class="pay">${filas}<tr><th>Comentario</th><td>${esc(r.folio)}</td></tr></table>
+      <div class="ctas" style="margin-top:4px"><button class="btn btn-line" type="button" id="bk-copy">Copiar datos</button>
+      <a class="btn btn-wa" href="${esc(wa(msg))}" target="_blank" rel="noopener"><svg fill="currentColor" width="20" height="20"><use href="#wa"/></svg>Enviar comprobante</a></div>
+      <p class="msg" id="bk-copied"></p>`;
+    $('bk-copy').addEventListener('click',async()=>{const t=CONFIG.pago.map(([k,v])=>k+': '+v).join('\n')+'\nComentario: '+r.folio;
+      try{await navigator.clipboard.writeText(t);$('bk-copied').textContent='Datos copiados.';}catch(_){$('bk-copied').textContent='Mantén presionado sobre los datos para copiarlos.';}});
+    $('bk').hidden=true; done.hidden=false; done.scrollIntoView({behavior:'smooth',block:'center'});
+  }catch(err){bkMsg(String(err.message||err),true);$('bk-go').disabled=false;}
+});
+document.getElementById('caseagenda').addEventListener('click',()=>{const t=document.getElementById('caset').textContent;const o=[...$('bk-prob').options].find(o=>o.text===t);if(o)$('bk-prob').value=o.value;});
 document.querySelectorAll('[data-wa]').forEach(a => a.href = wa(a.dataset.wa));
 document.querySelectorAll('[data-form]').forEach(a => a.href = CONFIG.formulario);
 }

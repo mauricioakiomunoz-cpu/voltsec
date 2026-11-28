@@ -27,6 +27,7 @@ h1,h2,h3{font-family:Montserrat,sans-serif;margin:0 0 10px;line-height:1.15}
 @media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}.tabs{display:flex;gap:8px;margin-bottom:14px}.tabs button{flex:1;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font:600 15px Inter,sans-serif;cursor:pointer}.tabs button[aria-selected=true]{border-color:var(--navy);background:var(--navy);color:#fff}.cols>[data-tab]:not(.on){display:none}}
 input,select,textarea{font:inherit;font-size:17px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);min-height:50px;width:100%}
 input:focus,select:focus,textarea:focus{outline:3px solid var(--amber);outline-offset:1px}
+.mic{margin-top:10px;font:inherit;font-size:16px;font-weight:600;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:10px 16px;cursor:pointer}.mic.on{border-color:#dc2626;color:#dc2626}.mic:disabled{cursor:default;opacity:.7;font-weight:400}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:10px 20px;border-radius:12px;border:0;font:600 16px Inter,sans-serif;cursor:pointer;text-decoration:none}
 .btn-p{background:var(--amber);color:var(--navy)}.btn-s{background:#fff;border:1.5px solid var(--line);color:var(--ink)}.btn-w{width:100%}.btn:disabled{opacity:.55}
 .msg{font-size:14px;color:var(--muted);min-height:1.2em;margin:8px 0 0}.err{color:var(--red)}
@@ -156,9 +157,27 @@ const W={
     $('w-body').innerHTML=`<p class="q">${esc(typeof s.q==='function'?s.q():s.q)}</p>${s.help?`<p class="help">${esc(typeof s.help==='function'?s.help():s.help)}</p>`:''}<div id="w-in"></div><p class="msg" id="w-msg"></p><div class="nav">${this.hist.length?'<button class="btn btn-s" id="w-back" type="button">← Atrás</button>':''}<span id="w-next"></span></div>`;
     if($('w-back'))$('w-back').onclick=()=>this.back();
     s.ui($('w-in'),$('w-next'),$('w-msg'));
+    $('w-in').querySelectorAll('textarea').forEach(mic);
     $('w-body').querySelector('input,select,textarea')?.focus?.();
   }
 };
+
+function mic(ta){if(!ta||ta.dataset.mic)return;ta.dataset.mic=1;
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const b=document.createElement('button');b.type='button';b.className='mic';
+  if(!SR){b.disabled=true;b.textContent='🎤 Para dictar, usa el micrófono de tu teclado';ta.after(b);return;}
+  b.textContent='🎤 Dictar en vez de escribir';ta.after(b);
+  let r=null,base='';
+  const fin=()=>{if(r){try{r.stop();}catch(e){}}r=null;b.classList.remove('on');b.textContent='🎤 Dictar en vez de escribir';};
+  b.onclick=()=>{if(r){fin();return;}
+    r=new SR();r.lang='es-CL';r.continuous=true;r.interimResults=true;
+    base=ta.value.trim()?ta.value.trim()+' ':'';
+    r.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;ta.value=base+t.trim();ta.dispatchEvent(new Event('input'));};
+    r.onerror=e=>{fin();if(e.error==='not-allowed'||e.error==='service-not-allowed')b.textContent='🎤 Activa el permiso de micrófono para dictar';};
+    r.onend=fin;
+    try{r.start();b.classList.add('on');b.textContent='● Escuchando… toca para terminar';}catch(e){fin();}
+  };
+}
 const ORD=['visita','llego','tablero','def_q','def_desc','def_foto','lugar','p_partida','p_cant','pago','resumen'];
 const next=(btn,label,fn,primary=true)=>{btn.innerHTML=`<button class="btn ${primary?'btn-p':'btn-s'}" type="button">${esc(label)}</button>`;btn.firstChild.onclick=fn;};
 const opciones=(box,items,fn)=>{box.innerHTML=`<div class="opts">${items.map((o,i)=>`<button class="opt" type="button" data-i="${i}">${o.html||esc(o.t)}</button>`).join('')}</div>`;box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>fn(items[+b.dataset.i]));};

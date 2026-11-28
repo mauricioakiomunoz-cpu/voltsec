@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>VOLTSEC · Portal técnico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: herramienta de terreno, clara y rápida con una mano
+   IDEA: la libreta del técnico: una visita, sus fotos, sus partidas
+   PICTURE: la propia ficha en una columna
+   COLOUR and TYPE: azul marino VOLTSEC, ámbar para acciones; Montserrat y Inter
+   LAYOUT: una columna, botones de 48 px, pasos con encabezado fijo */
+:root{color-scheme:light;--navy:#0F172A;--amber:#F59E0B;--bg:#f4f6f9;--ink:#0F172A;--muted:#4b5567;--line:#dde3ea;--card:#fff}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+header{background:var(--navy);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+header b{font:800 19px Montserrat,sans-serif}header small{color:var(--amber);display:block;font-size:12px}
+header .who{margin-left:auto;font-size:14px;color:#cbd5e1;text-align:right}
+main{max-width:640px;margin:0 auto;padding:16px}
+h1,h2,h3{font-family:Montserrat,sans-serif;margin:0 0 10px;line-height:1.15}h1{font-size:24px}h2{font-size:19px}h3{font-size:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+label{display:grid;gap:6px;font-weight:600;font-size:14px;margin-bottom:12px}
+input,select,textarea{font:inherit;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-height:46px;width:100%}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--amber);outline-offset:1px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:12px;border:0;font:600 16px Inter,sans-serif;cursor:pointer;text-decoration:none}
+.btn-p{background:var(--amber);color:var(--navy)}.btn-s{background:#fff;border:1.5px solid var(--line);color:var(--ink)}.btn-w{width:100%}
+.btn:disabled{opacity:.6;cursor:default}
+.visit{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer;font:inherit;color:inherit}
+.visit b{display:block;font-size:17px}.visit span{color:var(--muted);font-size:14px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:#fff4dc;color:#92400e;margin-top:6px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.thumbs figure{margin:0;position:relative;border-radius:8px;overflow:hidden;background:#e2e8f0;aspect-ratio:1}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.thumbs figcaption{position:absolute;left:0;right:0;bottom:0;background:rgba(15,23,42,.75);color:#fff;font-size:11px;padding:3px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thumbs .st{position:absolute;top:4px;right:4px;background:#fff;border-radius:999px;font-size:11px;padding:1px 6px}
+.ptitle{display:flex;justify-content:space-between;align-items:center}
+.x{background:none;border:0;font-size:22px;cursor:pointer;color:var(--muted);min-width:44px;min-height:44px}
+.checks{display:flex;flex-wrap:wrap;gap:8px}.checks label{display:flex;gap:6px;align-items:center;font-weight:500;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0}
+.checks input{width:18px;height:18px;min-height:0}
+.msg{font-size:14px;color:var(--muted);min-height:1.2em}.err{color:#b91c1c}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.ok{background:#ecfdf5;border-color:#6ee7b7}
+</style>
+</head>
+<body>
+<header><svg width="26" height="30" viewBox="0 0 60 68" aria-hidden="true"><path d="M30 2 56 12v20c0 17-11 28-26 34C15 60 4 49 4 32V12Z" fill="#0F172A" stroke="#F59E0B" stroke-width="3"/><path d="M34 14 20 38h10l-4 18 16-26H32Z" fill="#F59E0B"/></svg><div><b>VOLTSEC</b><small>Portal técnico</small></div><div class="who" id="who"></div></header>
+<main>
+
+<section id="v-login">
+  <div class="card">
+    <h1>Ingresa</h1>
+    <form id="f-login">
+      <label>Código de técnico<input id="l-cod" autocomplete="username" placeholder="COL-01" required></label>
+      <label>PIN<input id="l-pin" type="password" inputmode="numeric" autocomplete="current-password" required></label>
+      <button class="btn btn-p btn-w" id="l-go">Entrar</button>
+      <p class="msg" id="l-msg"></p>
+    </form>
+  </div>
+</section>
+
+<section id="v-list" hidden>
+  <h1>Tus visitas</h1>
+  <div id="list"></div>
+  <button class="btn btn-s btn-w" id="b-otro" type="button">Otra visita (folio manual)</button>
+</section>
+
+<section id="v-visit" hidden>
+  <button class="btn btn-s" id="b-back" type="button">← Visitas</button>
+  <div class="card" style="margin-top:12px">
+    <h2 id="vv-title"></h2>
+    <div id="vv-info"></div>
+  </div>
+
+  <div class="card">
+    <h2>1. Fotos</h2>
+    <p class="msg">Toma fotos del tablero, del lugar y de cada defecto. Las de defectos van en el presupuesto del cliente, con tu descripción.</p>
+    <label>Tipo de foto
+      <select id="ph-tipo"><option value="hallazgo">Defecto encontrado (va al presupuesto)</option><option value="tablero">Tablero</option><option value="lugar">Lugar del trabajo</option><option value="antes">Antes</option><option value="despues">Después</option></select>
+    </label>
+    <label id="ph-desc-w">Qué es y por qué importa (en simple)<textarea id="ph-desc" rows="2" placeholder="Ej: cable recalentado detrás del enchufe del living; riesgo de incendio"></textarea></label>
+    <input type="file" id="ph-file" accept="image/*" capture="environment" multiple hidden>
+    <button class="btn btn-p btn-w" id="ph-go" type="button">📷 Tomar o elegir fotos</button>
+    <p class="msg" id="ph-msg"></p>
+    <div class="thumbs" id="thumbs"></div>
+  </div>
+
+  <div class="card">
+    <h2>2. Trabajos a presupuestar</h2>
+    <div id="partidas"></div>
+    <button class="btn btn-s btn-w" id="b-addp" type="button">+ Agregar otra partida</button>
+  </div>
+
+  <div class="card">
+    <h2>3. Cierre de la visita</h2>
+    <label>¿El cliente pagó la visita?<select id="c-pago"><option>Sí</option><option>No</option></select></label>
+    <label>Código de aliado (si aplica)<input id="c-aliado"></label>
+    <div style="margin-bottom:12px"><b style="font-size:14px">Hallazgos para derivar</b><div class="checks" id="c-deriv"></div></div>
+    <label>Observaciones técnicas (mediciones, estado del tablero)<textarea id="c-obs" rows="3"></textarea></label>
+  </div>
+
+  <button class="btn btn-p btn-w" id="b-send" type="button">Enviar y generar presupuesto</button>
+  <p class="msg" id="s-msg"></p>
+</section>
+
+<section id="v-done" hidden>
+  <div class="card ok"><h2>Listo</h2><p id="done-txt"></p><button class="btn btn-s" id="b-again" type="button">Volver a mis visitas</button></div>
+</section>
+
+</main>
+<script>
+{
+const API='https://script.google.com/macros/s/AKfycbycQeX1agAOXbSLUIlklwFjydRWp9nLLTNBuaukVTpXoEfS7Md1QuTS2alJObYTHlW9GQ/exec';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S={token:null,tec:null,visitas:[],op:{},v:null,partidas:[],fotos:0};
+const store={get(k){try{return JSON.parse(sessionStorage.getItem(k))}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const post=async body=>{const r=await fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});return r.json();};
+const show=v=>{for(const id of ['v-login','v-list','v-visit','v-done'])$(id).hidden=id!==v;window.scrollTo(0,0);};
+const DOW=['dom','lun','mar','mié','jue','vie','sáb'];
+const fmt=v=>{const [y,m,d]=String(v.fecha).split('-').map(Number);const dt=new Date(y,m-1,d);return DOW[dt.getDay()]+' '+d+'/'+m+' · '+v.hora;};
+
+function renderList(){
+  $('who').textContent=S.tec?S.tec.nombre:'';
+  $('list').innerHTML=S.visitas.length?S.visitas.map((v,i)=>`<button class="visit" data-i="${i}" type="button"><b>${esc(fmt(v))} · ${esc(v.comuna)}</b><span>${esc(v.cliente)} · ${esc(v.direccion)}</span><br><span>${esc(v.problema)}</span><br><span class="tag">${esc(v.folio)} · ${esc(v.estado)}</span></button>`).join(''):'<p class="msg">No tienes visitas próximas.</p>';
+}
+function opts(title){return (S.op[title]||[]).map(o=>`<option>${esc(o)}</option>`).join('');}
+
+function partidaHTML(i){
+  const n='P'+(i+1)+' · ';
+  return `<div class="card" data-p="${i}" style="background:#f8fafc">
+    <div class="ptitle"><h3>Partida ${i+1}</h3>${i?`<button class="x" type="button" data-del="${i}" aria-label="Quitar partida">×</button>`:''}</div>
+    <label>Partida<select data-k="partida"><option value="">Elige…</option>${opts(n+'Partida')}</select></label>
+    <div class="row"><label>Cantidad<input data-k="cantidad" inputmode="numeric" placeholder="1"></label><label>Metros totales<input data-k="metros" inputmode="decimal"></label></div>
+    <div class="row"><label>Canalización<select data-k="canalizacion"><option value=""></option>${opts(n+'Canalización')}</select></label><label>Acceso<select data-k="acceso"><option value=""></option>${opts(n+'Acceso')}</select></label></div>
+    <label>Materiales extra (costo $)<input data-k="materiales" inputmode="numeric" placeholder="Solo números"></label>
+    <div class="row medida" hidden><label>Personas<input data-k="personas" inputmode="numeric"></label><label>Días<input data-k="dias" inputmode="decimal"></label></div>
+    <label>Detalle para el cliente<textarea data-k="detalle" rows="2" placeholder="En simple: qué se hace y dónde"></textarea></label>
+  </div>`;
+}
+function renderPartidas(){
+  const box=$('partidas'); const prev=leerPartidas();
+  box.innerHTML=Array.from({length:S.partidas},(_, i)=>partidaHTML(i)).join('');
+  prev.forEach((p,i)=>{const el=box.querySelector(`[data-p="${i}"]`);if(!el)return;for(const k in p){const f=el.querySelector(`[data-k="${k}"]`);if(f)f.value=p[k];}});
+  box.querySelectorAll('[data-p]').forEach(el=>{const sel=el.querySelector('[data-k="partida"]');const t=()=>el.querySelector('.medida').hidden=!/^MEDIDA/.test(sel.value);sel.addEventListener('change',t);t();});
+  $('b-addp').hidden=S.partidas>=4;
+}
+function leerPartidas(){
+  return [...$('partidas').querySelectorAll('[data-p]')].map(el=>{const o={};el.querySelectorAll('[data-k]').forEach(f=>o[f.dataset.k]=f.value.trim());return o;});
+}
+
+function abrir(v){
+  S.v=v; S.partidas=1; S.fotos=0;
+  $('vv-title').textContent=v.folio+(v.fecha?' · '+fmt(v):'');
+  const wsp=String(v.whatsapp||'').replace(/\D/g,'');
+  $('vv-info').innerHTML=v.cliente?`<p><b>${esc(v.cliente)}</b><br>${esc(v.direccion)}, ${esc(v.comuna)}<br><span class="msg">${esc(v.problema)}${v.detalle?' · '+esc(v.detalle):''}</span></p>
+    <div class="links">${wsp?`<a class="btn btn-s" href="https://wa.me/${esc(wsp)}" target="_blank" rel="noopener">WhatsApp</a><a class="btn btn-s" href="tel:+${esc(wsp)}">Llamar</a>`:''}<a class="btn btn-s" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(v.direccion+', '+v.comuna)}">Mapa</a></div>`
+    :`<label>Nombre del cliente<input id="m-cli"></label><label>WhatsApp del cliente<input id="m-wsp" inputmode="tel"></label><label>Email del cliente<input id="m-email" type="email"></label><label>Comuna<select id="m-comuna">${opts('Comuna')}</select></label>`;
+  $('thumbs').innerHTML=''; $('ph-desc').value=''; $('c-obs').value=''; $('c-aliado').value=''; $('s-msg').textContent='';
+  $('c-deriv').innerHTML=(S.op['Hallazgos para derivar']||[]).filter(o=>o!=='Ninguno').map(o=>`<label><input type="checkbox" value="${esc(o)}"> ${esc(o)}</label>`).join('');
+  $('partidas').innerHTML=''; renderPartidas();
+  show('v-visit');
+}
+
+$('f-login').addEventListener('submit',async e=>{
+  e.preventDefault(); $('l-go').disabled=true; $('l-msg').className='msg'; $('l-msg').textContent='Ingresando…';
+  try{const r=await post({a:'login',cod:$('l-cod').value.trim(),pin:$('l-pin').value.trim()});
+    if(!r.ok) throw new Error(r.error);
+    Object.assign(S,{token:r.token,tec:r.tecnico,visitas:r.visitas,op:r.opciones});
+    store.set('vs',{token:r.token,tec:r.tecnico,visitas:r.visitas,op:r.opciones,cod:$('l-cod').value.trim()});
+    renderList(); show('v-list'); $('l-msg').textContent='';
+  }catch(err){$('l-msg').className='msg err';$('l-msg').textContent=err.message||'No se pudo ingresar.';}
+  $('l-go').disabled=false;
+});
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)abrir(S.visitas[+b.dataset.i]);});
+$('b-otro').addEventListener('click',()=>{const f=(prompt('Folio de la visita (ej: VS-261130-001)')||'').trim().toUpperCase();if(f)abrir({folio:f});});
+$('b-back').addEventListener('click',()=>show('v-list'));
+$('b-again').addEventListener('click',()=>show('v-list'));
+$('b-addp').addEventListener('click',()=>{S.partidas++;renderPartidas();});
+$('partidas').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(!d)return;const ps=leerPartidas();ps.splice(+d.dataset.del,1);S.partidas--;$('partidas').innerHTML='';
+  $('partidas').innerHTML=Array.from({length:S.partidas},(_, i)=>partidaHTML(i)).join('');ps.forEach((p,i)=>{const el=$('partidas').querySelector(`[data-p="${i}"]`);for(const k in p){const f=el&&el.querySelector(`[data-k="${k}"]`);if(f)f.value=p[k];}});renderPartidas();});
+$('ph-tipo').addEventListener('change',()=>{$('ph-desc-w').hidden=$('ph-tipo').value!=='hallazgo';});
+
+function comprimir(file){return new Promise((res,rej)=>{const img=new Image();const url=URL.createObjectURL(file);img.onload=()=>{const max=1600;let {width:w,height:h}=img;if(w>max||h>max){const k=max/Math.max(w,h);w=Math.round(w*k);h=Math.round(h*k);}
+  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',.8));};img.onerror=()=>rej(new Error('No se pudo leer la foto'));img.src=url;});}
+$('ph-go').addEventListener('click',()=>{
+  if($('ph-tipo').value==='hallazgo'&&!$('ph-desc').value.trim()){$('ph-msg').className='msg err';$('ph-msg').textContent='Primero describe el defecto.';$('ph-desc').focus();return;}
+  $('ph-file').click();
+});
+$('ph-file').addEventListener('change',async e=>{
+  const files=[...e.target.files]; e.target.value=''; if(!files.length) return;
+  const tipo=$('ph-tipo').value, desc=$('ph-desc').value.trim();
+  $('ph-msg').className='msg';
+  for(let i=0;i<files.length;i++){
+    $('ph-msg').textContent=`Subiendo foto ${i+1} de ${files.length}…`;
+    const fig=document.createElement('figure'); fig.innerHTML=`<span class="st">…</span><figcaption>${esc(tipo==='hallazgo'?desc:tipo)}</figcaption>`; $('thumbs').prepend(fig);
+    try{const data=await comprimir(files[i]); const im=new Image(); im.src=data; fig.prepend(im);
+      const r=await post({a:'foto',token:S.token,folio:S.v.folio,tipo,desc,data});
+      if(!r.ok) throw new Error(r.error); fig.querySelector('.st').textContent='✓'; S.fotos++;
+    }catch(err){fig.querySelector('.st').textContent='✗';$('ph-msg').className='msg err';$('ph-msg').textContent=err.message;if(/Sesión/.test(err.message)){show('v-login');return;}}
+  }
+  if(!/err/.test($('ph-msg').className)) $('ph-msg').textContent=`${S.fotos} foto(s) guardadas.`;
+  if(tipo==='hallazgo') $('ph-desc').value='';
+});
+
+$('b-send').addEventListener('click',async()=>{
+  const partidas=leerPartidas().filter(p=>p.partida);
+  const m=$('s-msg'); m.className='msg';
+  if(!partidas.length){m.className='msg err';m.textContent='Elige al menos una partida.';return;}
+  if(!S.fotos && !confirm('No subiste fotos. ¿Enviar igual?')) return;
+  const body={a:'ficha',token:S.token,folio:S.v.folio,partidas,pagoVisita:$('c-pago').value,aliado:$('c-aliado').value.trim(),
+    derivar:[...$('c-deriv').querySelectorAll('input:checked')].map(c=>c.value),obs:$('c-obs').value.trim()};
+  if(!S.v.cliente){body.cliente=$('m-cli').value.trim();body.whatsapp=$('m-wsp').value.replace(/\D/g,'');body.email=$('m-email').value.trim();body.comuna=$('m-comuna').value;}
+  $('b-send').disabled=true; m.textContent='Enviando…';
+  try{const r=await post(body); if(!r.ok) throw new Error(r.error);
+    $('done-txt').textContent=`Ficha ${r.folio} enviada. El presupuesto se genera con tus fotos y le llega a VOLTSEC para revisión o envío al cliente.`;
+    S.v.estado='Ficha enviada'; renderList(); show('v-done');
+  }catch(err){m.className='msg err';m.textContent=err.message||'No se pudo enviar.';if(/Sesión/.test(err.message))show('v-login');}
+  $('b-send').disabled=false;
+});
+
+const prev=store.get('vs');
+if(prev&&prev.token&&Number(String(prev.token).split('.')[1])>Date.now()){Object.assign(S,{token:prev.token,tec:prev.tec,visitas:prev.visitas||[],op:prev.op||{}});renderList();show('v-list');}
+}
+</script>
+</body>
+</html>

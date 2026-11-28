@@ -133,7 +133,17 @@ details p{color:var(--muted);padding:0 0 18px}
 .cnote{font-size:14px;color:var(--muted);margin-top:14px}
 .btn-line{border:1.5px solid var(--line);color:var(--ink)}
 .final .zones{justify-content:center}.final .zones span{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:#e2e8f0}
-.book{max-width:760px}
+.book{max-width:980px}
+.cal{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+@media(max-width:760px){.cal{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.day{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;display:grid;gap:6px;align-content:start}
+.day h3{font:600 14px Inter,sans-serif;text-align:center;margin:2px 0 4px;color:var(--ink)}.day h3 small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.slot{min-height:44px;border-radius:10px;border:1.5px solid var(--amber);background:light-dark(#fff7e6,#2a2312);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.slot:hover,.slot:focus-visible{background:var(--amber);color:#0F172A;outline:none}
+.slot[aria-pressed=true]{background:var(--amber);color:#0F172A}
+.slot:disabled{border-color:var(--line);background:transparent;color:var(--muted);text-decoration:line-through;cursor:default;font-weight:400}
+.calnav{display:flex;align-items:center;justify-content:space-between;gap:10px}.calnav .btn{min-height:44px;padding:6px 16px}.calnav span{font-size:14px;color:var(--muted)}
+.pick{font-weight:600;font-size:17px;margin:4px 0 0}
 #bk{display:grid;gap:18px}
 .f{display:grid;gap:8px}.f>span{font-weight:600;font-size:15px}
 .f select,.f input,.f textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px;width:100%}
@@ -242,23 +252,20 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
 
 <section class="band soft" id="agendar">
   <div class="wrap book">
-    <div class="head"><h2>Agenda tu visita de evaluación</h2><p>Elige tu comuna y un horario disponible. La visita cuesta $25.000, se paga por transferencia y se descuenta completa si apruebas el trabajo.</p></div>
+    <div class="head"><h2>Agenda tu visita de evaluación</h2><p>Toca un horario libre y deja tus datos. La visita cuesta $25.000 y se descuenta completa si apruebas el trabajo.</p></div>
     <form id="bk" novalidate>
-      <label class="f"><span>Comuna</span><select id="bk-comuna" required><option value="">Elige tu comuna</option></select></label>
-      <div class="f" id="bk-dias-w" hidden><span>Día</span><div class="chips" id="bk-dias"></div></div>
-      <div class="f" id="bk-horas-w" hidden><span>Hora de llegada</span><div class="chips" id="bk-horas"></div></div>
+      <div class="cal" id="bk-cal" aria-label="Días y horas disponibles"><p class="msg">Cargando horarios disponibles…</p></div>
+      <div class="calnav"><button type="button" class="btn btn-line" id="bk-prev" aria-label="Semana anterior">←</button><span id="bk-rango"></span><button type="button" class="btn btn-line" id="bk-next" aria-label="Semana siguiente">→</button></div>
       <p class="msg" id="bk-msg" aria-live="polite"></p>
       <div id="bk-datos" hidden>
+        <p class="pick" id="bk-pick"></p>
         <div class="two">
           <label class="f"><span>Nombre</span><input id="bk-nombre" autocomplete="name" required></label>
           <label class="f"><span>WhatsApp</span><input id="bk-wsp" inputmode="tel" autocomplete="tel" placeholder="9 1234 5678" required></label>
         </div>
-        <label class="f"><span>Dirección</span><input id="bk-dir" autocomplete="street-address" placeholder="Calle, número, depto o casa" required></label>
-        <div class="two">
-          <label class="f"><span>¿Qué te pasa?</span><select id="bk-prob" required></select></label>
-          <label class="f"><span>Email (opcional)</span><input id="bk-email" type="email" autocomplete="email"></label>
-        </div>
-        <label class="f"><span>Cuéntanos un poco más (opcional)</span><textarea id="bk-det" rows="3"></textarea></label>
+        <label class="f"><span>Dirección</span><input id="bk-dir" autocomplete="street-address" placeholder="Calle, número, depto y comuna" required></label>
+        <label class="f"><span>¿Qué te pasa?</span><textarea id="bk-prob" rows="3" placeholder="Cuéntanos en simple. Ej: se corta la luz cuando prendo el horno" required></textarea></label>
+        <label class="f"><span>Email (opcional, para enviarte la confirmación)</span><input id="bk-email" type="email" autocomplete="email"></label>
         <label class="ok"><input type="checkbox" id="bk-acepta"> <span>Acepto que VOLTSEC use estos datos solo para coordinar mi visita.</span></label>
         <button class="btn btn-wa" id="bk-go" type="submit">Reservar visita</button>
       </div>
@@ -483,56 +490,52 @@ document.getElementById('faq').innerHTML = FAQ.map(([q, a]) => `<details><summar
 document.getElementById('phone').textContent = CONFIG.whatsappVisible;
 
 /* ===== Agendamiento ===== */
-const BK={api:CONFIG.api, sel:{}};
+const BK={api:CONFIG.api, sel:{}, libres:new Set(), dias:[], pag:0};
 const $=id=>document.getElementById(id);
 const bkMsg=(t,err)=>{const m=$('bk-msg');m.textContent=t||'';m.className='msg'+(err?' err':'');};
-$('bk-comuna').innerHTML='<option value="">Elige tu comuna</option>'+CONFIG.comunas.map(c=>`<option>${esc(c)}</option>`).join('')+'<option value="Otra">Otra comuna</option>';
-$('bk-prob').innerHTML=PAINS.map(p=>`<option>${esc(p.t)}</option>`).join('')+'<option>Otro problema</option>';
-const DOW=['dom','lun','mar','mié','jue','vie','sáb'], MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
-const lbl=ymd=>{const [y,m,d]=ymd.split('-').map(Number);const dt=new Date(y,m-1,d);return {a:DOW[dt.getDay()],b:d+' '+MES[m-1]};};
-const pick=(box,btn)=>{box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===btn?'true':'false'));};
-function bkReset(from){
-  if(from<=1){$('bk-dias-w').hidden=true;$('bk-dias').innerHTML='';BK.sel.fecha=null;}
-  if(from<=2){$('bk-horas-w').hidden=true;$('bk-horas').innerHTML='';BK.sel.hora=null;$('bk-datos').hidden=true;}
+const HORAS=['08:30','10:30','12:30','14:30','16:30'];
+const DOW=['dom','lun','mar','mié','jue','vie','sáb'], DOWL=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'], MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const ymd=dt=>dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+(function(){const d=new Date();for(let i=0;BK.dias.length<12&&i<20;i++){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+i);if(x.getDay()!==0)BK.dias.push(x);}})();
+function bkRender(){
+  const per=6, ini=BK.pag*per, dias=BK.dias.slice(ini,ini+per);
+  $('bk-cal').innerHTML=dias.map(dt=>{const k=ymd(dt);return `<div class="day"><h3>${DOW[dt.getDay()]}<small>${dt.getDate()} ${MES[dt.getMonth()]}</small></h3>${HORAS.map(h=>{const ok=BK.libres.has(k+' '+h);const on=BK.sel.fecha===k&&BK.sel.hora===h;return `<button type="button" class="slot" data-k="${k}" data-h="${h}" ${ok?'':'disabled'} aria-pressed="${on}" aria-label="${DOWL[dt.getDay()]} ${dt.getDate()} ${MES[dt.getMonth()]} ${h}${ok?'':' ocupado'}">${h}</button>`}).join('')}</div>`;}).join('');
+  $('bk-prev').disabled=BK.pag===0; $('bk-next').disabled=ini+per>=BK.dias.length;
+  $('bk-rango').textContent=dias.length?`${dias[0].getDate()} ${MES[dias[0].getMonth()]} al ${dias[dias.length-1].getDate()} ${MES[dias[dias.length-1].getMonth()]}`:'';
 }
-$('bk-comuna').addEventListener('change',async e=>{
-  const c=e.target.value; bkReset(1); bkMsg('');
-  if(!c) return;
-  if(c==='Otra'||!BK.api){bkMsg(c==='Otra'?'Para otras comunas coordinamos por WhatsApp.':'La agenda en línea se está activando. Por ahora coordinamos por WhatsApp.');
-    $('bk-dias-w').hidden=false;$('bk-dias').innerHTML=`<a class="btn btn-wa" href="${esc(wa('Hola VOLTSEC, quiero agendar una visita en '+c))}" target="_blank" rel="noopener">Agendar por WhatsApp</a>`;return;}
-  bkMsg('Buscando horarios disponibles…');
-  try{
-    const r=await fetch(BK.api+'?a=slots&comuna='+encodeURIComponent(c),{credentials:'omit'}).then(r=>r.json());
-    if(!r.ok) throw new Error(r.error||'error');
-    BK.slots=r.slots; BK.sel.comuna=c;
-    if(!r.slots.length){bkMsg('No quedan horarios en los próximos días. Escríbenos por WhatsApp y te buscamos uno.',true);return;}
-    const dias=[...new Set(r.slots.map(s=>s.fecha))];
-    $('bk-dias').innerHTML=dias.map(d=>{const l=lbl(d);return `<button type="button" data-d="${d}" aria-pressed="false">${l.a}<small>${l.b}</small></button>`}).join('');
-    $('bk-dias-w').hidden=false; bkMsg('');
-  }catch(err){bkMsg('No pudimos cargar la agenda. Escríbenos por WhatsApp y te agendamos.',true);}
-});
-$('bk-dias').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;
-  pick($('bk-dias'),b); bkReset(2); BK.sel.fecha=b.dataset.d;
-  $('bk-horas').innerHTML=BK.slots.filter(s=>s.fecha===b.dataset.d).map(s=>`<button type="button" data-h="${s.hora}" aria-pressed="false">${s.hora}</button>`).join('');
-  $('bk-horas-w').hidden=false;});
-$('bk-horas').addEventListener('click',e=>{const b=e.target.closest('button[data-h]');if(!b)return;
-  pick($('bk-horas'),b); BK.sel.hora=b.dataset.h; $('bk-datos').hidden=false; $('bk-nombre').focus();});
+async function bkCargar(){
+  if(!BK.api){$('bk-cal').innerHTML='';bkMsg('La agenda en línea se está activando. Por ahora agenda por WhatsApp.',true);return;}
+  try{const r=await fetch(BK.api+'?a=slots',{credentials:'omit'}).then(r=>r.json());if(!r.ok)throw new Error(r.error);
+    BK.libres=new Set(r.slots.map(x=>x.fecha+' '+x.hora)); bkRender();
+    if(!r.slots.length) bkMsg('No quedan horas disponibles en los próximos días. Escríbenos por WhatsApp y te buscamos una.',true); else bkMsg('');
+  }catch(err){$('bk-cal').innerHTML='';bkMsg('No pudimos cargar la agenda. Escríbenos por WhatsApp y te agendamos.',true);}
+}
+const bkObs=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){bkObs.disconnect();bkCargar();}},{rootMargin:'400px'});
+bkObs.observe($('agendar'));
+$('bk-prev').onclick=()=>{BK.pag=Math.max(0,BK.pag-1);bkRender();};
+$('bk-next').onclick=()=>{BK.pag++;bkRender();};
+$('bk-cal').addEventListener('click',e=>{const b=e.target.closest('.slot');if(!b||b.disabled)return;
+  BK.sel={fecha:b.dataset.k,hora:b.dataset.h}; bkRender();
+  const [y,m,d]=BK.sel.fecha.split('-').map(Number), dt=new Date(y,m-1,d);
+  $('bk-pick').textContent=`Tu visita: ${DOWL[dt.getDay()]} ${d} de ${['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][m-1]} a las ${BK.sel.hora}`;
+  $('bk-datos').hidden=false; $('bk-pick').scrollIntoView({behavior:'smooth',block:'center'}); setTimeout(()=>$('bk-nombre').focus({preventScroll:true}),400);});
 $('bk').addEventListener('submit',async e=>{
   e.preventDefault();
-  const d={comuna:BK.sel.comuna,fecha:BK.sel.fecha,hora:BK.sel.hora,nombre:$('bk-nombre').value.trim(),whatsapp:$('bk-wsp').value.replace(/\D/g,''),
-    email:$('bk-email').value.trim(),direccion:$('bk-dir').value.trim(),problema:$('bk-prob').value,detalle:$('bk-det').value.trim(),acepta:$('bk-acepta').checked};
-  if(!d.nombre||!d.direccion||d.whatsapp.length<8){bkMsg('Completa nombre, WhatsApp y dirección.',true);return;}
+  const d={fecha:BK.sel.fecha,hora:BK.sel.hora,nombre:$('bk-nombre').value.trim(),whatsapp:$('bk-wsp').value.replace(/\D/g,''),
+    email:$('bk-email').value.trim(),direccion:$('bk-dir').value.trim(),problema:$('bk-prob').value.trim(),acepta:$('bk-acepta').checked};
+  if(!d.fecha){bkMsg('Elige un horario.',true);return;}
+  if(!d.nombre||!d.direccion||!d.problema||d.whatsapp.length<8){bkMsg('Completa nombre, WhatsApp, dirección y qué te pasa.',true);return;}
   if(!d.acepta){bkMsg('Marca la casilla para poder coordinar tu visita.',true);return;}
   if(d.whatsapp.length<=9) d.whatsapp='56'+d.whatsapp;
   $('bk-go').disabled=true; bkMsg('Reservando…');
   try{
     const r=await fetch(BK.api,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).then(r=>r.json());
-    if(!r.ok) throw new Error(r.error||'No se pudo reservar');
+    if(!r.ok){ if(/ocupar/.test(r.error||'')){BK.sel={};$('bk-datos').hidden=true;bkCargar();} throw new Error(r.error||'No se pudo reservar'); }
     const msg='Hola VOLTSEC, reservé la visita '+r.folio+' para el '+r.cuando+'. Les envío el comprobante de transferencia.';
-    const done=$('bk-done');
     const filas=CONFIG.pago.map(([k,v])=>`<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('');
+    const done=$('bk-done');
     done.innerHTML=`<h3>Visita reservada · ${esc(r.folio)}</h3>
-      <p>${esc(r.cuando)}, en ${esc(d.direccion)}, ${esc(d.comuna)}.</p>
+      <p>${esc(r.cuando)}, en ${esc(d.direccion)}.</p>
       <p><b>Para confirmarla, transfiere $25.000</b> (se descuentan completos si apruebas el trabajo):</p>
       <table class="pay">${filas}<tr><th>Comentario</th><td>${esc(r.folio)}</td></tr></table>
       <div class="ctas" style="margin-top:4px"><button class="btn btn-line" type="button" id="bk-copy">Copiar datos</button>
@@ -543,7 +546,7 @@ $('bk').addEventListener('submit',async e=>{
     $('bk').hidden=true; done.hidden=false; done.scrollIntoView({behavior:'smooth',block:'center'});
   }catch(err){bkMsg(String(err.message||err),true);$('bk-go').disabled=false;}
 });
-document.getElementById('caseagenda').addEventListener('click',()=>{const t=document.getElementById('caset').textContent;const o=[...$('bk-prob').options].find(o=>o.text===t);if(o)$('bk-prob').value=o.value;});
+document.getElementById('caseagenda').addEventListener('click',()=>{const t=document.getElementById('caset').textContent;if(!$('bk-prob').value.trim())$('bk-prob').value=t+'. ';});
 document.querySelectorAll('[data-wa]').forEach(a => a.href = wa(a.dataset.wa));
 document.querySelectorAll('[data-form]').forEach(a => a.href = CONFIG.formulario);
 }

@@ -467,7 +467,11 @@ function play(){clearInterval(timer);if(!still)timer=setInterval(()=>show((cur+1
 btns.forEach(b=>b.addEventListener('click',()=>{show(+b.dataset.i);play();}));
 show(0);play();
 
-const wa = msg => 'https://wa.me/' + CONFIG.whatsapp + '?text=' + encodeURIComponent(msg);
+const VS_ORIGEN=(()=>{let o='';try{o=(new URLSearchParams(location.search).get('o')||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,20);}catch(e){}
+  if(!o){const r=(document.referrer||'').toLowerCase();o=/instagram|tinyurl/.test(r)?'instagram':/facebook|fb\./.test(r)?'facebook':/google\./.test(r)?'google':/yapo/.test(r)?'yapo':'';}
+  try{if(o)localStorage.setItem('vs_o',o);else o=localStorage.getItem('vs_o')||'';}catch(e){}
+  return o||'directo';})();
+const wa = msg => 'https://wa.me/' + CONFIG.whatsapp + '?text=' + encodeURIComponent(msg+(VS_ORIGEN!=='directo'?' ('+VS_ORIGEN+')':''));
 
 document.getElementById('pains').innerHTML = PAINS.map(p =>
   `<a class="pain" href="#caso-${p.id}">
@@ -547,6 +551,7 @@ $('bk').addEventListener('submit',async e=>{
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)){bkMsg('Escribe un email válido: ahí te llega la confirmación.',true);$('bk-email').focus();return;}
   if(!d.acepta){bkMsg('Marca la casilla para poder coordinar tu visita.',true);return;}
   if(d.whatsapp.length<=9) d.whatsapp='56'+d.whatsapp;
+  d.origen=VS_ORIGEN; d.problema+='\n[canal: '+VS_ORIGEN+']';
   $('bk-go').disabled=true; bkMsg('Reservando…');
   try{
     const r=await fetch(BK.api,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).then(r=>r.json());

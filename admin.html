@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>VOLTSEC · Consola</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0F172A;--amber:#F59E0B;--ink:#0F172A;--txt:#334155;--mut:#64748B;--line:#E2E8F0;--bg:#F1F5F9;--red:#DC2626;--yel:#D97706;--grn:#16A34A;--blue:#2563EB}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{font:15px/1.45 Inter,system-ui,sans-serif;color:var(--txt);background:var(--bg)}
+h1,h2,h3,.m{font-family:Montserrat,Inter,sans-serif;color:var(--ink)}
+button,input,select{font:inherit}
+.top{background:var(--navy);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+.top b{font:800 20px Montserrat;letter-spacing:.03em}.top small{color:#94A3B8}
+.top .sp{flex:1}.top button,.top select{background:#1E293B;color:#fff;border:1px solid #334155;border-radius:8px;padding:7px 12px;cursor:pointer}
+.top label{display:flex;gap:6px;align-items:center;font-size:13px;color:#CBD5E1;cursor:pointer}
+.wrap{max-width:1240px;margin:0 auto;padding:20px}
+.login{max-width:380px;margin:12vh auto;background:#fff;border-radius:14px;padding:28px;box-shadow:0 10px 30px rgba(15,23,42,.08)}
+.login h1{font-size:22px;margin:8px 0 4px}.login p{color:var(--mut);margin-bottom:18px}
+.f{display:grid;gap:6px;margin-bottom:14px}.f span{font-weight:600;font-size:13px;color:var(--ink)}
+.f input{border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;font-size:16px}
+.f input:focus{outline:3px solid var(--amber);outline-offset:1px}
+.btn{background:var(--amber);color:var(--navy);border:0;border-radius:10px;padding:12px 16px;font-weight:700;cursor:pointer;width:100%}
+.msg{font-size:13px;margin-top:10px;color:var(--mut)}.msg.err{color:var(--red)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:#fff;border-radius:12px;padding:14px 16px;border:1px solid var(--line)}
+.kpi .l{font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.kpi .v{font:800 26px Montserrat;color:var(--ink);margin-top:4px}.kpi .s{font-size:12px;color:var(--mut)}
+.card{background:#fff;border-radius:12px;border:1px solid var(--line);padding:18px;margin-bottom:18px}
+.card h2{font-size:17px;margin-bottom:12px;display:flex;gap:10px;align-items:baseline}.card h2 small{font:500 13px Inter;color:var(--mut)}
+.fun{display:grid;gap:8px}
+.fr{display:grid;grid-template-columns:190px 1fr 110px;gap:12px;align-items:center}
+.fr .n{font-weight:600;color:var(--ink);font-size:14px}
+.bar{height:30px;background:var(--bg);border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--navy);border-radius:8px;min-width:2px}
+.bar i.a{background:var(--amber)}
+.fr .c{font-size:13px;color:var(--mut);text-align:right}.fr .c b{color:var(--ink);font-size:16px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:600;color:var(--txt)}
+.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tabs button em{font-style:normal;background:var(--amber);color:var(--navy);border-radius:999px;padding:0 7px;margin-left:6px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;padding:8px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:hover td{background:#F8FAFC}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.p-red{background:#FEE2E2;color:var(--red)}.p-yel{background:#FEF3C7;color:#92400E}.p-grn{background:#DCFCE7;color:#166534}.p-blu{background:#DBEAFE;color:#1E40AF}.p-gry{background:#E2E8F0;color:#475569}
+.act a,.act span{font-size:13px;font-weight:600}.act a{color:var(--blue);text-decoration:none}
+.demo{font-size:11px;color:var(--mut);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.links a{display:block;background:var(--bg);border-radius:10px;padding:12px 14px;color:var(--ink);text-decoration:none;font-weight:600}
+.links a small{display:block;font-weight:400;color:var(--mut)}
+.empty{color:var(--mut);padding:14px 0}
+.scroll{overflow-x:auto}
+@media(max-width:800px){.grid2{grid-template-columns:1fr}.fr{grid-template-columns:120px 1fr 80px}.kpi .v{font-size:22px}}
+</style>
+</head>
+<body>
+
+<div id="v-login" class="login">
+  <svg width="34" height="34" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="#F59E0B"/></svg>
+  <h1>Consola VOLTSEC</h1>
+  <p>Acceso solo para administración.</p>
+  <form id="f-login">
+    <label class="f"><span>Usuario</span><input id="l-user" autocomplete="username" required></label>
+    <label class="f"><span>Clave</span><input id="l-pass" type="password" autocomplete="current-password" required></label>
+    <button class="btn" type="submit">Entrar</button>
+    <div id="l-msg" class="msg"></div>
+  </form>
+</div>
+
+<div id="v-app" hidden>
+  <div class="top">
+    <svg width="24" height="24" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="#F59E0B"/></svg>
+    <b>VOLTSEC</b><small id="gen"></small>
+    <span class="sp"></span>
+    <select id="periodo" aria-label="Período">
+      <option value="30">Últimos 30 días</option>
+      <option value="mes">Este mes</option>
+      <option value="todo">Todo</option>
+    </select>
+    <label><input type="checkbox" id="ver-demo"> Incluir pruebas</label>
+    <button id="b-ref" type="button">Actualizar</button>
+    <button id="b-out" type="button">Salir</button>
+  </div>
+  <div class="wrap">
+    <div class="kpis" id="kpis"></div>
+    <div class="grid2">
+      <div class="card"><h2>Embudo comercial <small id="fun-sub"></small></h2><div class="fun" id="fun"></div></div>
+      <div class="card"><h2>Hoy hay que <small>lo que no puede esperar</small></h2><div id="hoy"></div></div>
+    </div>
+    <div class="card">
+      <div class="tabs" id="tabs"></div>
+      <div class="scroll" id="tab-body"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API='https://script.google.com/macros/s/AKfycbycQeX1agAOXbSLUIlklwFjydRWp9nLLTNBuaukVTpXoEfS7Md1QuTS2alJObYTHlW9GQ/exec';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const post=async b=>{const r=await fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)});return r.json();};
+const num=s=>Number(String(s||'').replace(/[^0-9,-]/g,'').replace(',','.'))||0;
+const clp=n=>'$'+Math.round(n).toLocaleString('es-CL');
+const hoyISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const fecha=s=>{if(!s)return '';const m=String(s).match(/(\d{4})-(\d{2})-(\d{2})/);if(m)return m[3]+'/'+m[2];return String(s).slice(0,5);};
+const wa=(n,t)=>'https://wa.me/'+String(n||'').replace(/\D/g,'')+(t?'?text='+encodeURIComponent(t):'');
+let S={token:null,d:null,tab:'seg'};
+try{S.token=sessionStorage.getItem('vs_admin');}catch(e){}
+
+const ETAPAS=[
+  ['reservada','Reservó','p-gry'],
+  ['pagada','Pagó la visita','p-yel'],
+  ['diagnostico','Diagnóstico hecho','p-blu'],
+  ['enviado','Presupuesto enviado','p-blu'],
+  ['aceptado','Aceptó','p-grn'],
+  ['terminado','Trabajo terminado','p-grn']];
+const ORD={reservada:0,pagada:1,sinreporte:1,diagnostico:2,enviado:3,aceptado:4,terminado:5,cancelada:-1};
+
+function etapa(v,p){
+  const e=String(v.Estado||'');
+  if(/cancel/i.test(e))return 'cancelada';
+  if(p){
+    if(String(p['Pago entrega']||'').trim())return 'terminado';
+    if(String(p['Pago inicio']||'').trim()||/acept/i.test(p.Estado+' '+p.Etapa))return 'aceptado';
+    if(String(p.Enviado||'').trim())return 'enviado';
+    return 'diagnostico';
+  }
+  if(/ficha|presupuesto|complet/i.test(e))return 'diagnostico';
+  const pasada=String(v['Fecha visita']||'')<hoyISO();
+  if(/pagad|confirm/i.test(e))return pasada?'sinreporte':'pagada';
+  return 'reservada';
+}
+
+function enPeriodo(v){
+  const p=$('periodo').value;if(p==='todo')return true;
+  const f=String(v['Fecha visita']||'');const h=hoyISO();
+  if(p==='mes')return f.slice(0,7)===h.slice(0,7);
+  const d=new Date(Date.now()-30*864e5).toISOString().slice(0,10);
+  return f>=d;
+}
+
+function modelo(){
+  const D=S.d,demo=$('ver-demo').checked;
+  const pres={};(D.presupuestos||[]).forEach(p=>{pres[p.Folio]=p;});
+  const filas=(D.visitas||[]).filter(v=>demo||!/^DEMO-/.test(v.Folio)).filter(enPeriodo).map(v=>{
+    const p=pres[v.Folio];const et=etapa(v,p);
+    return {v,p,et,ord:ORD[et],total:p?num(p['Total c/IVA']):0,neto:p?num(p.Neto):0,costo:p?num(p['Costo colaborador']):0,demo:/^DEMO-/.test(v.Folio)};
+  });
+  return filas;
+}
+
+function render(){
+  const D=S.d;if(!D)return;
+  $('gen').textContent='Datos al '+D.generado;
+  const F=modelo(),act=F.filter(x=>x.et!=='cancelada');
+  const vis=Number(String(D.valorVisita||'25000').replace(/\D/g,''))||25000;
+  const cnt=k=>act.filter(x=>x.ord>=k).length;
+  const pagadas=cnt(1),env=act.filter(x=>x.ord>=3),acep=act.filter(x=>x.ord>=4);
+  const mov=act.filter(x=>x.et==='enviado').reduce((a,x)=>a+x.total,0);
+  const cer=acep.reduce((a,x)=>a+x.total,0);
+  const marg=acep.reduce((a,x)=>a+(x.neto-x.costo),0);
+  const tiles=[
+    ['Reservas',act.length,'en el período'],
+    ['Visitas pagadas',pagadas,clp(pagadas*vis)+' cobrados'],
+    ['Presupuestos enviados',env.length,'esperando respuesta: '+act.filter(x=>x.et==='enviado').length],
+    ['En movimiento',clp(mov),'presupuestos enviados sin respuesta'],
+    ['Cerrado',clp(cer),acep.length+' trabajos aceptados'],
+    ['Margen VOLTSEC',clp(marg),'neto menos pago al instalador']];
+  $('kpis').innerHTML=tiles.map(t=>`<div class="kpi"><div class="l">${t[0]}</div><div class="v">${t[1]}</div><div class="s">${esc(t[2])}</div></div>`).join('');
+  const base=Math.max(act.length,1);
+  $('fun-sub').textContent=act.length+' clientes';
+  $('fun').innerHTML=ETAPAS.map((e,i)=>{const n=cnt(i);const prev=i?cnt(i-1):n;const conv=i&&prev?Math.round(n/prev*100)+'% pasa':'';
+    return `<div class="fr"><div class="n">${e[1]}</div><div class="bar"><i class="${i>=4?'a':''}" style="width:${n/base*100}%"></i></div><div class="c"><b>${n}</b><br>${conv}</div></div>`;}).join('');
+  // pendientes
+  const sinrep=act.filter(x=>x.et==='sinreporte'),borr=act.filter(x=>x.et==='diagnostico'&&x.p&&!String(x.p.Enviado||'').trim()),diagSinPres=act.filter(x=>x.et==='diagnostico'&&!x.p),
+        pend=act.filter(x=>x.et==='reservada'),seg=act.filter(x=>x.et==='enviado');
+  const h=hoyISO(),hoyV=act.filter(x=>x.v['Fecha visita']===h&&x.ord<=1);
+  const items=[
+    [sinrep.length,'visitas hechas sin reporte del técnico','p-red','sinreporte'],
+    [borr.length+diagSinPres.length,'presupuestos por revisar y enviar (borradores en Gmail)','p-yel','diagnostico'],
+    [pend.length,'reservas esperando el pago de la visita','p-yel','reservada'],
+    [seg.length,'presupuestos enviados para hacer seguimiento','p-blu','enviado'],
+    [hoyV.length,'visitas programadas para hoy','p-grn','hoy']];
+  $('hoy').innerHTML=items.map(i=>`<div style="display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><span class="pill ${i[2]}" style="min-width:40px;text-align:center;font-size:15px">${i[0]}</span><span style="flex:1">${i[1]}</span>${i[0]?`<a href="#" data-ver="${i[3]}" style="font-size:13px;font-weight:600;color:var(--blue)">Ver</a>`:''}</div>`).join('');
+  document.querySelectorAll('[data-ver]').forEach(a=>a.onclick=ev=>{ev.preventDefault();S.filtro=a.dataset.ver;S.tab='seg';renderTab(F);$('tab-body').scrollIntoView({behavior:'smooth'});});
+  renderTab(F);
+}
+
+function pill(et){const m={reservada:['Reservó · pago pendiente','p-gry'],pagada:['Visita pagada','p-yel'],sinreporte:['Visitada · falta reporte','p-red'],diagnostico:['Diagnóstico · presupuesto por enviar','p-blu'],enviado:['Presupuesto enviado','p-blu'],aceptado:['Aceptado','p-grn'],terminado:['Terminado','p-grn'],cancelada:['Cancelada','p-gry']}[et];return `<span class="pill ${m[1]}">${m[0]}</span>`;}
+function accion(x){
+  const v=x.v,n=String(v.Cliente||'').split(' ')[0];
+  switch(x.et){
+    case 'reservada':return `<a target="_blank" rel="noopener" href="${wa(v.WhatsApp,'Hola '+n+', te escribo de VOLTSEC por tu visita '+v.Folio+'. ¿Pudiste hacer la transferencia? Así la dejamos confirmada.')}">Pedir pago por WhatsApp</a>`;
+    case 'pagada':return `<span>Visita el ${fecha(v['Fecha visita'])} ${esc(v.Hora)}</span>`;
+    case 'sinreporte':return `<span style="color:var(--red)">Pedir reporte a ${esc(v['Técnico'])}</span>`;
+    case 'diagnostico':return x.p&&x.p['Borrador Gmail']?`<a target="_blank" rel="noopener" href="${esc(S.d.links.gmail)}">Revisar borrador en Gmail</a>`:'<span>Esperando presupuesto</span>';
+    case 'enviado':return `<a target="_blank" rel="noopener" href="${wa(v.WhatsApp,'Hola '+n+', ¿alcanzaste a revisar el presupuesto '+v.Folio+' de VOLTSEC? Cualquier duda te la explico.')}">Hacer seguimiento</a>`;
+    case 'aceptado':return '<span>Coordinar ejecución</span>';
+    default:return '';
+  }
+}
+
+function renderTab(F){
+  F=F||modelo();
+  const tabs=[['seg','Seguimiento',F.filter(x=>['reservada','sinreporte','diagnostico','enviado'].includes(x.et)).length],['agenda','Agenda'],['pres','Presupuestos',(S.d.presupuestos||[]).length],['inst','Instaladores'],['acc','Accesos']];
+  $('tabs').innerHTML=tabs.map(t=>`<button type="button" data-t="${t[0]}" class="${S.tab===t[0]?'on':''}">${t[1]}${t[2]?`<em>${t[2]}</em>`:''}</button>`).join('');
+  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;S.filtro=null;renderTab();});
+  const B=$('tab-body');
+  if(S.tab==='seg'){
+    let L=F.filter(x=>x.et!=='cancelada');
+    if(S.filtro==='hoy')L=L.filter(x=>x.v['Fecha visita']===hoyISO());else if(S.filtro)L=L.filter(x=>x.et===S.filtro);
+    L.sort((a,b)=>a.ord-b.ord||String(b.v['Fecha visita']).localeCompare(String(a.v['Fecha visita'])));
+    B.innerHTML=(S.filtro?`<p style="margin-bottom:10px">Filtrado. <a href="#" id="qf">Ver todos</a></p>`:'')+(L.length?`<table><tr><th>Folio</th><th>Cliente</th><th>Visita</th><th>Comuna</th><th>Problema</th><th>Etapa</th><th>Monto</th><th>Siguiente paso</th></tr>${L.map(x=>`<tr><td>${esc(x.v.Folio)}${x.demo?'<span class="demo">prueba</span>':''}</td><td>${esc(x.v.Cliente)}</td><td>${fecha(x.v['Fecha visita'])} ${esc(x.v.Hora)}</td><td>${esc(x.v.Comuna)}</td><td>${esc(String(x.v.Problema||'').slice(0,60))}</td><td>${pill(x.et)}</td><td>${x.total?clp(x.total):''}</td><td class="act">${accion(x)}</td></tr>`).join('')}</table>`:'<p class="empty">Nada por aquí.</p>');
+    const q=$('qf');if(q)q.onclick=e=>{e.preventDefault();S.filtro=null;renderTab();};
+  }else if(S.tab==='agenda'){
+    const h=hoyISO();const L=F.filter(x=>String(x.v['Fecha visita'])>=h&&x.et!=='cancelada').sort((a,b)=>(a.v['Fecha visita']+a.v.Hora).localeCompare(b.v['Fecha visita']+b.v.Hora));
+    B.innerHTML=L.length?`<table><tr><th>Día</th><th>Hora</th><th>Cliente</th><th>Dirección</th><th>Técnico</th><th>Estado</th><th></th></tr>${L.map(x=>`<tr><td>${fecha(x.v['Fecha visita'])}</td><td>${esc(x.v.Hora)}</td><td>${esc(x.v.Cliente)}${x.demo?'<span class="demo">prueba</span>':''}</td><td>${esc(x.v['Dirección'])}, ${esc(x.v.Comuna)}</td><td>${esc(x.v['Técnico'])}</td><td>${pill(x.et)}</td><td class="act"><a target="_blank" rel="noopener" href="${wa(x.v.WhatsApp)}">WhatsApp</a></td></tr>`).join('')}</table>`:'<p class="empty">No hay visitas próximas.</p>';
+  }else if(S.tab==='pres'){
+    const P=(S.d.presupuestos||[]).slice().reverse();
+    B.innerHTML=P.length?`<table><tr><th>Folio</th><th>Fecha</th><th>Cliente</th><th>Instalador</th><th>Total c/IVA</th><th>Neto</th><th>Pago instalador</th><th>Margen</th><th>Estado</th><th>PDF</th></tr>${P.map(p=>`<tr><td>${esc(p.Folio)}</td><td>${esc(p.Fecha)}</td><td>${esc(p.Cliente)}</td><td>${esc(p.Colaborador)}</td><td>${esc(p['Total c/IVA'])}</td><td>${esc(p.Neto)}</td><td>${esc(p['Costo colaborador'])}</td><td>${esc(p['Margen %'])}</td><td>${esc(p.Estado||p.Etapa)}</td><td class="act">${p.PDF?`<a target="_blank" rel="noopener" href="${esc(p.PDF)}">Ver</a>`:''}</td></tr>`).join('')}</table>`:'<p class="empty">Aún no hay presupuestos generados.</p>';
+  }else if(S.tab==='inst'){
+    const T=S.d.tecnicos||[],C=S.d.colaboradores||[];
+    B.innerHTML=`<h3 style="font-size:15px;margin-bottom:8px">Acceso al panel técnico</h3><table><tr><th>Código</th><th>Nombre</th><th>Email calendario</th><th>Activo</th><th>PIN</th><th>Visitas en el período</th></tr>${T.map(t=>{const n=F.filter(x=>x.v['Técnico']===t.Nombre).length;return `<tr><td>${esc(t['Código'])}</td><td>${esc(t.Nombre)}</td><td>${esc(t['Email del calendario'])}</td><td>${esc(t['Activo (SI/NO)'])}</td><td>${t.pinConfigurado?'<span class="pill p-grn">Configurado</span>':'<span class="pill p-red">Falta</span>'}</td><td>${n}</td></tr>`;}).join('')}</table>
+    <h3 style="font-size:15px;margin:22px 0 8px">Ficha comercial y tarifas</h3><table><tr><th>ID</th><th>Nombre</th><th>Documento</th><th>Comunas</th><th>Capacidad/semana</th><th>Día maestro</th><th>Día ayudante</th><th>Licencia SEC</th><th>Seguro RC</th></tr>${C.map(c=>`<tr><td>${esc(c.ID)}</td><td>${esc(c['Nombre / razón social'])}</td><td>${esc(c['Documento (Factura/Boleta)'])}</td><td>${esc(c['Comunas que cubre'])}</td><td>${esc(c['Capacidad obras/semana'])}</td><td>${esc(c['Costo día maestro'])}</td><td>${esc(c['Costo día ayudante'])}</td><td>${esc(c['Licencia SEC'])}</td><td>${esc(c['Seguro RC (S/N)'])}</td></tr>`).join('')}</table>
+    <p class="msg">Para agregar un instalador: nueva fila en las pestañas Agenda (acceso) y Colaboradores (tarifas) de la planilla.</p>`;
+  }else{
+    const L=S.d.links||{};
+    B.innerHTML=`<div class="links">
+      <a target="_blank" rel="noopener" href="${esc(L.planilla)}">Planilla maestra<small>Visitas, presupuestos, tarifas, instaladores</small></a>
+      <a target="_blank" rel="noopener" href="${esc(L.gmail)}">Borradores en Gmail<small>Presupuestos por revisar y enviar</small></a>
+      <a target="_blank" rel="noopener" href="${esc(L.calendario)}">Calendario de visitas<small>Agenda "VOLTSEC · Visitas"</small></a>
+      <a target="_blank" rel="noopener" href="tecnico.html">Panel técnico<small>Lo que ve el instalador</small></a>
+      <a target="_blank" rel="noopener" href="./">Landing pública<small>Lo que ve el cliente</small></a>
+      <a target="_blank" rel="noopener" href="${esc(L.terreno)}">Formulario de terreno<small>Ficha que alimenta el motor</small></a>
+    </div>`;
+  }
+}
+
+async function cargar(){
+  $('b-ref').textContent='Actualizando…';
+  try{const r=await post({a:'panel',token:S.token});if(!r.ok)throw new Error(r.error);S.d=r.datos;mostrar();}
+  catch(e){if(/Sesi/.test(e.message)){salir();$('l-msg').textContent=e.message;}else alert(e.message);}
+  finally{$('b-ref').textContent='Actualizar';}
+}
+function mostrar(){
+  $('v-login').hidden=true;$('v-app').hidden=false;
+  const reales=(S.d.visitas||[]).filter(v=>!/^DEMO-/.test(v.Folio)).length;
+  if(!S.demoSet){$('ver-demo').checked=reales===0;S.demoSet=true;}
+  render();
+}
+function salir(){S.token=null;S.d=null;try{sessionStorage.removeItem('vs_admin');}catch(e){}$('v-app').hidden=true;$('v-login').hidden=false;}
+
+$('f-login').onsubmit=async ev=>{
+  ev.preventDefault();const m=$('l-msg');m.className='msg';m.textContent='Entrando…';
+  try{const r=await post({a:'admin',user:$('l-user').value,pass:$('l-pass').value});
+    if(!r.ok)throw new Error(r.error);S.token=r.token;S.d=r.datos;try{sessionStorage.setItem('vs_admin',r.token);}catch(e){}
+    $('l-pass').value='';m.textContent='';mostrar();}
+  catch(e){m.className='msg err';m.textContent=e.message||'No se pudo conectar.';}
+};
+$('b-ref').onclick=cargar;$('b-out').onclick=salir;
+$('periodo').onchange=render;$('ver-demo').onchange=render;
+if(S.token)cargar();
+</script>
+</body>
+</html>

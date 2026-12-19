@@ -196,7 +196,7 @@ function pill(et){const m={reservada:['Reservó · pago pendiente','p-gry'],paga
 function accion(x){
   const v=x.v,n=String(v.Cliente||'').split(' ')[0];
   switch(x.et){
-    case 'reservada':return `<a target="_blank" rel="noopener" href="${wa(v.WhatsApp,'Hola '+n+', te escribo de VOLTSEC por tu visita '+v.Folio+'. ¿Pudiste hacer la transferencia? Así la dejamos confirmada.')}">Pedir pago por WhatsApp</a>`;
+    case 'reservada':return `<a target="_blank" rel="noopener" href="${wa(v.WhatsApp,'Hola '+n+', te escribo de VOLTSEC por tu visita '+v.Folio+'. ¿Te sigue acomodando el horario? Recuerda: no pagas nada antes; si haces el trabajo con nosotros la visita sale gratis y si no, son $25.000 al terminarla.')}">Confirmar visita por WhatsApp</a>`;
     case 'pagada':return `<span>Visita el ${fecha(v['Fecha visita'])} ${esc(v.Hora)}</span>`;
     case 'sinreporte':return `<span style="color:var(--red)">Pedir reporte a ${esc(v['Técnico'])}</span>`;
     case 'diagnostico':return x.p&&x.p['Borrador Gmail']?`<a target="_blank" rel="noopener" href="${esc(S.d.links.gmail)}">Revisar borrador en Gmail</a>`:'<span>Esperando presupuesto</span>';

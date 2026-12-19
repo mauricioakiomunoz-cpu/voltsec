@@ -64,6 +64,20 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--amber);outline-o
 .vis em{font-style:normal;font-size:12px;font-weight:600}
 .vis.r em{color:var(--red)}.vis.y em{color:#92400e}.vis.g em{color:var(--grn)}
 .empty{color:var(--muted);font-size:15px}
+/* horarios */
+.p-hor{grid-column:1/-1}
+.hor-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.hor-days{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.hday{border:1px solid var(--line);border-radius:12px;padding:10px;background:#fff}
+.hday h3{font:700 15px Montserrat,sans-serif;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.hday h3 button{font:600 12px Inter,sans-serif;background:none;border:0;color:#92400e;cursor:pointer;padding:4px 0}
+.hday.fer{opacity:.55}
+.hb{display:flex;width:100%;align-items:center;justify-content:space-between;min-height:42px;margin-top:6px;padding:6px 10px;border-radius:10px;border:1.5px solid var(--line);background:#f8fafc;font:600 15px Inter,sans-serif;color:var(--muted);cursor:pointer}
+.hb[aria-pressed=true]{background:#dcfce7;border-color:var(--grn);color:#14532d}
+.hb.res{background:#fffbeb;border-color:var(--yel);color:#92400e;cursor:default}
+.hb small{font-size:12px;font-weight:500}
+.hor-bar{position:sticky;bottom:0;background:var(--card);padding:12px 0 2px;margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.warn{background:#fff7e6;border:1.5px solid var(--amber);border-radius:12px;padding:10px 14px;font-size:15px;margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -82,7 +96,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--amber);outline-o
 </section>
 
 <section id="v-app" class="wrap" hidden>
-  <div class="tabs" role="tablist"><button role="tab" data-t="rep" aria-selected="true">Reporte de visita</button><button role="tab" data-t="ag" aria-selected="false">Mi agenda <span id="tab-n"></span></button></div>
+  <div class="tabs" role="tablist"><button role="tab" data-t="rep" aria-selected="true">Reporte de visita</button><button role="tab" data-t="ag" aria-selected="false">Mi agenda <span id="tab-n"></span></button><button role="tab" data-t="hor" aria-selected="false">Mis horarios</button></div>
   <div class="cols">
     <div class="panel on" data-tab="rep">
       <div class="ctx" id="w-ctx">Nuevo reporte</div>
@@ -93,6 +107,13 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--amber);outline-o
       <h2>Mi agenda</h2>
       <div class="legend"><span><i class="dot r"></i>Falta reporte</span><span><i class="dot y"></i>Programada</span><span><i class="dot g"></i>Completa</span></div>
       <div id="agenda"></div>
+    </div>
+    <div class="panel p-hor" data-tab="hor">
+      <div class="hor-top"><h2 style="margin:0">Mis horarios disponibles</h2><button class="btn btn-s" type="button" id="h-semana">Marcar lunes a viernes completos</button></div>
+      <p class="help">Toca la hora de inicio de cada visita de diagnóstico que puedes tomar (1 h de visita + 1 h de traslado). Los clientes solo pueden reservar lo que marques en verde.</p>
+      <div id="h-warn"></div>
+      <div class="hor-days" id="h-days"><p class="empty">Cargando…</p></div>
+      <div class="hor-bar"><button class="btn btn-p" type="button" id="h-save">Guardar mis horarios</button><span class="msg" id="h-msg" style="margin:0"></span></div>
     </div>
   </div>
 </section>
@@ -126,6 +147,38 @@ function renderAgenda(){
 $('agenda').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b||b.disabled)return;const v=S.visitas.find(x=>x.folio===b.dataset.f);if(v){W.start(v);tab('rep');}});
 function tab(t){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.querySelectorAll('[data-tab]').forEach(p=>p.classList.toggle('on',p.dataset.tab===t));}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+
+/* ---------- horarios ---------- */
+const DOWL=['','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+const H={dias:[],declarado:false,cargado:false,sucio:false};
+const finBloque=h=>{const [a,b]=h.split(':').map(Number);const m=a*60+b+60;return ('0'+Math.floor(m/60)).slice(-2)+':'+('0'+m%60).slice(-2);};
+function renderHor(){
+  $('h-warn').innerHTML=H.declarado?'':'<div class="warn"><b>Aún no guardas tus horarios.</b> Mientras no lo hagas, la página ofrece todos los bloques de lunes a sábado. Marca los tuyos y guarda.</div>';
+  $('h-days').innerHTML=H.dias.map((d,i)=>{const [y,m,dd]=d.fecha.split('-').map(Number);
+    return `<div class="hday${d.feriado?' fer':''}"><h3>${DOWL[d.dow]} ${dd}/${m}${d.feriado?'<small> · feriado</small>':`<button type="button" data-all="${i}">Todo</button>`}</h3>${d.feriado?'':d.bloques.map((b,j)=>b.reservada?`<span class="hb res">${b.hora} <small>Reservada</small></span>`:`<button type="button" class="hb" data-d="${i}" data-b="${j}" aria-pressed="${b.on}">${b.hora} <small>${b.on?'Disponible':'No'}</small></button>`).join('')}</div>`;}).join('')||'<p class="empty">Sin días para mostrar.</p>';
+}
+async function cargarHor(){
+  if(H.cargado||!S.token)return;
+  try{const r=await post({a:'disp',token:S.token});if(!r.ok)throw new Error(r.error);
+    Object.assign(H,{dias:r.dias,declarado:r.declarado,cargado:true});renderHor();
+  }catch(err){$('h-days').innerHTML=`<p class="empty err">${esc(err.message||'No se pudieron cargar tus horarios.')}</p>`;if(/Sesión/.test(err.message))volverLogin();}
+}
+$('h-days').addEventListener('click',e=>{
+  const a=e.target.closest('[data-all]');
+  if(a){const d=H.dias[a.dataset.all];const todos=d.bloques.every(b=>b.on||b.reservada);d.bloques.forEach(b=>{if(!b.reservada)b.on=!todos;});H.sucio=true;renderHor();return;}
+  const b=e.target.closest('[data-b]');if(!b)return;const x=H.dias[b.dataset.d].bloques[b.dataset.b];x.on=!x.on;H.sucio=true;renderHor();
+  $('h-msg').className='msg';$('h-msg').textContent='Tienes cambios sin guardar.';
+});
+$('h-semana').onclick=()=>{H.dias.forEach(d=>{if(!d.feriado&&d.dow<=5)d.bloques.forEach(b=>{if(!b.reservada)b.on=true;});});H.sucio=true;renderHor();$('h-msg').className='msg';$('h-msg').textContent='Tienes cambios sin guardar.';};
+$('h-save').onclick=async()=>{
+  const bl=[];H.dias.forEach(d=>d.bloques.forEach(b=>{if(b.on||b.reservada)bl.push(d.fecha+' '+b.hora);}));
+  $('h-save').disabled=true;$('h-msg').className='msg';$('h-msg').textContent='Guardando…';
+  try{const r=await post({a:'dispGuardar',token:S.token,bloques:bl});if(!r.ok)throw new Error(r.error);
+    H.declarado=true;H.sucio=false;renderHor();$('h-msg').textContent='Listo: '+r.guardados+' bloques disponibles para reservar.';
+  }catch(err){$('h-msg').className='msg err';$('h-msg').textContent=err.message||'No se pudo guardar.';if(/Sesión/.test(err.message))volverLogin();}
+  $('h-save').disabled=false;
+};
+window.addEventListener('beforeunload',e=>{if(H.sucio){e.preventDefault();e.returnValue='';}});
 
 /* ---------- foto ---------- */
 function comprimir(file){return new Promise((res,rej)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{let w=img.width,h=img.height;const k=Math.min(1,1600/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',.8));};img.onerror=()=>rej(new Error('No se pudo leer la foto'));img.src=url;});}
@@ -278,7 +331,7 @@ const STEPS={
 
 /* ---------- sesión ---------- */
 function guardar(){store.set('vs',{token:S.token,tec:S.tec,visitas:S.visitas,op:S.op});}
-function entrar(){$('v-login').hidden=true;$('v-app').hidden=false;renderAgenda();W.start();}
+function entrar(){$('v-login').hidden=true;$('v-app').hidden=false;renderAgenda();W.start();cargarHor();}
 function volverLogin(){store.del('vs');$('v-app').hidden=true;$('v-login').hidden=false;$('l-msg').className='msg err';$('l-msg').textContent='Tu sesión venció. Ingresa de nuevo.';}
 $('f-login').addEventListener('submit',async e=>{
   e.preventDefault();$('l-go').disabled=true;$('l-msg').className='msg';$('l-msg').textContent='Ingresando…';

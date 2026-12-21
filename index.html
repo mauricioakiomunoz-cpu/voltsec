@@ -103,6 +103,17 @@ header{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;border
 /* cuidado */
 .care{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,5vw,60px);align-items:start}
 .care ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.resp{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(24px,4vw,56px);align-items:center;max-width:1100px;margin:0 auto}
+.resp .who{display:flex;gap:14px;align-items:center;margin:18px 0 6px}
+.resp .av{width:56px;height:56px;border-radius:50%;background:var(--navy);color:var(--amber);font:800 20px Montserrat,sans-serif;display:grid;place-items:center;flex:none;border:2px solid var(--amber)}
+.resp .who b{display:block;font-size:17px}.resp .who span{color:var(--muted);font-size:15px}
+.resp p{color:var(--muted)}
+.resp ul{list-style:none;padding:0;margin:16px 0}.resp li{padding:8px 0 8px 28px;position:relative;border-bottom:1px solid var(--line)}
+.resp li::before{content:"";position:absolute;left:4px;top:15px;width:10px;height:10px;border-radius:50%;background:var(--amber)}
+.resp .cert{display:block;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;box-shadow:0 10px 30px rgba(15,23,42,.12);transition:transform .2s}
+.resp .cert:hover{transform:translateY(-2px)}.resp .cert img{width:100%;height:auto;display:block;border-radius:8px}
+.resp .cap{font-size:13px;color:var(--muted);margin-top:8px;text-align:center}
+@media (max-width:760px){.resp{grid-template-columns:1fr}.resp .cert{max-width:340px;margin:0 auto}}
 .care li{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
 .care li svg{width:22px;height:22px;flex:none;margin-top:2px;stroke:var(--amber);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .care li span{color:var(--muted)}.care li b{color:var(--ink);display:block}
@@ -295,6 +306,25 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
       <p class="gl">Si lo que arreglamos vuelve a fallar, volvemos y lo corregimos sin costo. Por eso cada trabajo queda documentado: qué se solucionó, cómo se hizo y con qué materiales, con fotos del antes y después.</p>
       <ul class="gpts"><li>Por escrito en tu presupuesto y en el acta de entrega</li><li>Sticker en tu tablero con el folio y la fecha</li><li>Respuesta en menos de 48 horas</li></ul>
       <a class="glink" href="#garantia">Ver condiciones de la garantía →</a>
+    </div>
+  </div>
+</section>
+<section class="band" id="respaldo">
+  <div class="resp">
+    <div>
+      <h2>Quién respalda los trabajos</h2>
+      <div class="who"><span class="av" aria-hidden="true">MM</span><div><b>Mauricio Muñoz Senda</b><span>Ingeniero Civil Eléctrico · Universidad de Santiago</span></div></div>
+      <p>VOLTSEC coordina tu caso con especialistas de nuestra red. Cada trabajo va respaldado por un profesional autorizado SEC, que revisa el presupuesto y responde por la garantía.</p>
+      <ul>
+        <li>Licencia de instalador eléctrico SEC <strong>Clase A</strong>, la más alta, desde 1995</li>
+        <li>Ingeniero Civil Eléctrico titulado en la Universidad de Santiago</li>
+        <li>Certificado vigente emitido por la Superintendencia de Electricidad y Combustibles</li>
+      </ul>
+      <a class="glink" href="https://www.chileatiende.gob.cl/fichas/67276-buscador-de-instaladores-electricos-y-de-gas-autorizados-por-la-sec" target="_blank" rel="noopener">Verifícalo en el buscador de instaladores de la SEC →</a>
+    </div>
+    <div>
+      <a class="cert" href="certificado-sec-clase-a.png" target="_blank" rel="noopener" aria-label="Ver certificado SEC de instalador eléctrico Clase A en tamaño completo"><img src="certificado-sec-clase-a.png" width="690" height="960" loading="lazy" alt="Certificado SEC de instalador eléctrico Clase A de Mauricio Akio Muñoz Senda, Ingeniería Civil Electricidad, Universidad de Santiago, licencia desde el 21/11/1995"></a>
+      <p class="cap">Certificado SEC. El RUT y el código QR están ocultos por privacidad.</p>
     </div>
   </div>
 </section>
